@@ -104,6 +104,41 @@
     font-size: 12px; text-decoration: none; font-variant-numeric: tabular-nums;
   }
   .version:hover, .version:focus-visible { color: var(--accent); opacity: 1; }
+  /* Üzenőfal */
+  .wall { margin-top: 56px; }
+  .wall h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .wall-lead { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+  .wall-form { display: grid; gap: 10px; margin-bottom: 24px; }
+  .wall-form input, .wall-form textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+    background: transparent; color: inherit; font: inherit;
+  }
+  .wall-form textarea { resize: vertical; min-height: 84px; }
+  .wall-form input:focus, .wall-form textarea:focus { outline: none; border-color: var(--accent); }
+  .wall-form input::placeholder, .wall-form textarea::placeholder { color: var(--muted); }
+  .wall-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wall-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .wall-actions button {
+    padding: 8px 20px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 650;
+  }
+  .wall-actions button:disabled { opacity: .5; cursor: default; }
+  .msg { display: flex; gap: 12px; padding: 16px 4px; border-bottom: 1px solid var(--border); }
+  .msg-avatar {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 15px;
+  }
+  .msg-body { min-width: 0; }
+  .msg-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+  .msg-name { font-weight: 650; }
+  .msg-time { color: var(--muted); font-size: 13px; }
+  .msg-text { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .wall-more {
+    margin-top: 12px; padding: 6px 4px; border: 0; background: none; cursor: pointer;
+    color: var(--muted); font: inherit; font-weight: 600; font-size: 15px;
+  }
+  .wall-more:hover, .wall-more:focus-visible { color: var(--text); }
   @media (max-width: 520px) {
     main { padding-top: 48px; }
     h1 { font-size: 28px; }
@@ -193,14 +228,26 @@
       </a>
     </li>
     <li>
-      <a href="oszi-bekuckozas/" data-review="2026-10-31T00:00:00+01:00">
+      <a href="oszi-bekuckozas/" data-end="2026-11-08T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Kossuth.hu –</span> Őszi bekuckózás</div>
-          <div class="meta">Romance, fantasy, thriller, hangoskönyvek · 1396 könyv, 260 hangoskönyv · <span class="nowrap">Időtartam: nincs meghatározva</span></div>
+          <div class="meta">Romance, fantasy, thriller, hangoskönyvek · 1396 könyv, 260 hangoskönyv · <span class="nowrap">legkésőbb 2026. november 7-ig</span></div>
         </div>
         <div class="side">
           <span class="pct">10–83%</span>
-          <span class="review" data-due="Felülvizsgálandó">Felülvizsgálat: okt. 31.</span>
+          <span class="countdown" data-format="short"></span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="hvg-karacsony-2026/" data-start="2026-12-01T00:00:00+01:00" data-end="2026-12-21T00:00:00+01:00">
+        <div>
+          <div class="name"><span class="shop">Hvgkonyvek.hu –</span> Karácsony 2026</div>
+          <div class="meta">Pszichológia, gyerekkönyvek, életmód, üzlet, életrajz · 161 könyv · <span class="nowrap">2026. december 1–20.</span></div>
+        </div>
+        <div class="side">
+          <span class="pct">10–60%</span>
+          <span class="countdown" data-format="short"></span>
         </div>
       </a>
     </li>
@@ -212,9 +259,24 @@
     <ul id="archive-list"></ul>
   </details>
 
+  <section id="wall" class="wall" hidden>
+    <h2>Üzenőfal</h2>
+    <p class="wall-lead">Láttál egy könyvakciót, ami még nincs fent? Írd meg a webshop és az akció nevét (ha van, a linkjét is), és bekerülhet a listába. Kérdést, észrevételt is ide lehet írni – regisztráció nélkül, az üzenetek mindenki számára láthatók.</p>
+    <form id="wall-form" class="wall-form">
+      <input id="wall-name" name="name" placeholder="Név" maxlength="40" autocomplete="nickname" required>
+      <textarea id="wall-text" name="text" placeholder="Üzenet – pl. egy hiányzó akció: webshop, akció neve, link" maxlength="500" rows="3" required></textarea>
+      <div class="wall-actions">
+        <span id="wall-count" class="wall-count">0 / 500</span>
+        <button type="submit">Küldés</button>
+      </div>
+    </form>
+    <ul id="wall-list"></ul>
+    <button id="wall-more" class="wall-more" type="button" hidden>Korábbi üzenetek</button>
+  </section>
+
   <footer>
     Az árak a lekérés napján érvényesek, azóta változhattak. A visszaszámlálás az akció végéig (magyar idő szerint; ha a webshop nem ad meg időpontot, az utolsó nap végéig) tart.
-    <br><a class="version" href="valtozasok/" title="Változások">v0.0341</a>
+    <br><a class="version" href="valtozasok/" title="Változások">v0.035</a>
   </footer>
 </main>
 <script>
@@ -303,6 +365,78 @@
   }
   tick();
   setInterval(tick, 1000);
+})();
+</script>
+<script>
+// Üzenőfal: név + üzenet, legújabb elöl, 10-esével. A tároló még nincs bekötve: helyi előnézetben mintaadatokkal fut,
+// élesben (tároló nélkül) a szakasz rejtve marad.
+(function () {
+  var demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (!demo) return;
+  var PAGE = 10;
+  var wall = document.getElementById('wall');
+  var form = document.getElementById('wall-form');
+  var nameIn = document.getElementById('wall-name');
+  var textIn = document.getElementById('wall-text');
+  var count = document.getElementById('wall-count');
+  var list = document.getElementById('wall-list');
+  var more = document.getElementById('wall-more');
+  var shown = PAGE;
+  var day = 86400000, now = Date.now();
+  var msgs = [
+    { name: 'Kata', text: 'A Book24-es listában a kiadóválasztó nagyon jó ötlet, végre megtaláltam a Park könyveit egy helyen!', t: now - 25 * 60000 },
+    { name: 'bogyó', text: 'Lesz Libri-akció novemberben is?', t: now - 3 * 3600000 },
+    { name: 'Gábor', text: 'Köszi az oldalt.\nA moly-linkek sokat segítenek.', t: now - day - 2 * 3600000 },
+    { name: 'Olvasómókus', text: 'A 48 órás HVG-akcióról itt értesültem, 4 könyvet vettem 70%-kal :)', t: now - 4 * day },
+    { name: 'Anna', text: 'Mobilon is jól használható, a szűrősor tetszik.', t: now - 9 * day }
+  ];
+  var months = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  function when(t) {
+    var d = new Date(t), today = new Date(); today.setHours(0, 0, 0, 0);
+    var hm = d.getHours() + ':' + pad(d.getMinutes());
+    if (d >= today) return 'ma ' + hm;
+    if (d >= today - day) return 'tegnap ' + hm;
+    return (d.getFullYear() !== today.getFullYear() ? d.getFullYear() + '. ' : '') + months[d.getMonth()] + ' ' + d.getDate() + '.';
+  }
+  // Minden szöveg textContent-tel kerül be, így a beküldött HTML nem fut le
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function render() {
+    list.textContent = '';
+    msgs.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, shown).forEach(function (m) {
+      var li = el('li', 'msg');
+      li.appendChild(el('span', 'msg-avatar', m.name.trim().charAt(0).toUpperCase()));
+      var body = el('div', 'msg-body');
+      var head = el('div', 'msg-head');
+      head.appendChild(el('span', 'msg-name', m.name));
+      var time = el('time', 'msg-time', when(m.t));
+      time.dateTime = new Date(m.t).toISOString();
+      head.appendChild(time);
+      body.appendChild(head);
+      body.appendChild(el('p', 'msg-text', m.text));
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+    more.hidden = msgs.length <= shown;
+  }
+  textIn.addEventListener('input', function () { count.textContent = textIn.value.length + ' / 500'; });
+  more.addEventListener('click', function () { shown += PAGE; render(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = nameIn.value.trim(), text = textIn.value.trim();
+    if (!name || !text) return;
+    msgs.push({ name: name, text: text, t: Date.now() });
+    textIn.value = '';
+    count.textContent = '0 / 500';
+    render();
+  });
+  render();
+  wall.hidden = false;
 })();
 </script>
 </body>

@@ -141,7 +141,6 @@
   .wd { text-align: center; font: 11px var(--mono); text-transform: uppercase; color: var(--muted); }
 
   .day {
-    --heat: 0%;
     --base: var(--cell);
     aspect-ratio: 1 / 1;
     min-height: 46px;
@@ -153,7 +152,7 @@
     text-align: left;
     font-family: var(--mono);
     color: inherit;
-    background: color-mix(in srgb, var(--bad) var(--heat), var(--base));
+    background: var(--base);
     border: 1px solid var(--line);
     border-radius: 6px;
     box-shadow: 0 3px 0 #04060a;
@@ -165,17 +164,56 @@
     transition: transform 0.06s, box-shadow 0.06s;
   }
   .day.weekend { --base: var(--weekend); }
+  /* Mindenkinek jó nap: fémes zöld billentyű, amin időnként végigfut egy csillanás */
   .day.free {
-    background: color-mix(in srgb, var(--good) 9%, var(--base));
-    border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+    position: relative;
+    background:
+      linear-gradient(155deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.06) 30%,
+        rgba(0, 0, 0, 0.22) 55%,
+        rgba(255, 255, 255, 0.16) 78%,
+        rgba(0, 0, 0, 0.12) 100%),
+      color-mix(in srgb, var(--good) 40%, var(--base));
+    border-color: color-mix(in srgb, var(--good) 85%, #fff);
+    box-shadow:
+      0 3px 0 #04060a,
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -8px 10px rgba(0, 0, 0, 0.22),
+      0 0 8px color-mix(in srgb, var(--good) 30%, transparent);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
   }
+  .day.free::after {
+    content: "";
+    position: absolute;
+    inset: -20% -10%;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.6) 50%, transparent 62%);
+    transform: translateX(-130%);
+    animation: shine 5s ease-in-out infinite;
+    animation-delay: var(--sweep, 0s);
+    pointer-events: none;
+  }
+  @keyframes shine {
+    0%, 62% { transform: translateX(-130%); }
+    86%, 100% { transform: translateX(130%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .day.free::after { animation: none; } }
+  /* Hány játékosnak nem jó a nap: 1 = narancs, 2 = vörös, 3 = sötétvörös, 4 vagy több = fekete */
+  .day.l1 { background: #f08a1c; border-color: #ffb866; color: #170d02; }
+  .day.l2 { background: #c8182f; border-color: #f0596d; color: #fff; }
+  .day.l3 { background: #6b0a1a; border-color: #a52a3c; color: #fff; }
+  .day.l4 { background: #000; border-color: #4a1420; color: #aab3c4; }
+  .day.l1 .tag { color: rgba(23, 13, 2, 0.72); }
+  .day.l2 .tag, .day.l3 .tag { color: rgba(255, 255, 255, 0.78); }
+  /* A saját jelölés fehér keretet kap, mert az mindhárom színen látszik */
   .day.mine {
     transform: translateY(2px);
-    border-color: var(--bad);
-    box-shadow: 0 1px 0 #04060a, inset 0 0 0 1px var(--bad), 0 0 12px color-mix(in srgb, var(--bad) 45%, transparent);
+    border-color: #fff;
+    box-shadow: 0 1px 0 #04060a, inset 0 0 0 1px #fff, 0 0 10px rgba(255, 255, 255, 0.35);
   }
-  .day.mine .num::after { content: " ✕"; color: var(--bad); font-weight: 700; }
-  .day.today .num { color: var(--accent); font-weight: 700; text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .day.mine .num::after { content: " ✕"; font-weight: 700; }
+  .day.today .num { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .day.today:not(.l1, .l2, .l3, .l4) .num { color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
   .day:disabled { opacity: 0.3; cursor: default; }
   .day.dim { opacity: 0.25; }
   .day:not(:disabled):hover { border-color: var(--accent); }
@@ -207,9 +245,17 @@
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; font-size: 13px; color: var(--muted); }
   .legend span { display: inline-flex; align-items: center; gap: 7px; }
   .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); background: var(--cell); }
-  .sw.mine { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad), 0 0 8px color-mix(in srgb, var(--bad) 45%, transparent); }
-  .sw.busy { background: color-mix(in srgb, var(--bad) 45%, var(--cell)); }
-  .sw.free { background: color-mix(in srgb, var(--good) 9%, var(--cell)); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+  .sw.mine { border-color: #fff; box-shadow: inset 0 0 0 1px #fff, 0 0 8px rgba(255, 255, 255, 0.35); }
+  .sw.l1 { background: #f08a1c; border-color: #ffb866; }
+  .sw.l2 { background: #c8182f; border-color: #f0596d; }
+  .sw.l3 { background: #6b0a1a; border-color: #a52a3c; }
+  .sw.l4 { background: #000; border-color: #4a1420; }
+  .sw.free {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.4) 0%, rgba(0, 0, 0, 0.2) 55%, rgba(255, 255, 255, 0.18) 100%),
+      color-mix(in srgb, var(--good) 40%, var(--cell));
+    border-color: color-mix(in srgb, var(--good) 85%, #fff);
+  }
 
   /* Összesítők */
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -249,13 +295,115 @@
   .person .name { font: 600 15px var(--mono); white-space: nowrap; }
   .person .me { color: var(--muted); font-weight: 400; }
   .person .when { color: var(--muted); font-size: 14px; }
+
+  /* Fülek */
+  .tabs { display: flex; gap: 6px; margin-top: 20px; border-bottom: 1px solid var(--line); }
+  .tab {
+    margin-bottom: -1px;
+    padding: 10px 16px;
+    font: 600 14px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] {
+    color: var(--accent);
+    background: var(--card);
+    border-color: var(--line);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .tab .count { color: var(--muted); font-weight: 400; }
+
+  /* Játékszavazás – a szavazógomb is billentyű, a leadott szavazat „lenyomva” marad */
+  .btn.add:hover { color: var(--good); border-color: var(--good); }
+  .games { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .game {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 12px 10px 10px;
+    background: var(--cell);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .game.lead { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+  .vote {
+    width: 56px;
+    height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-family: var(--mono);
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 3px 0 #04060a;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.06s, box-shadow 0.06s;
+  }
+  .vote .arrow { font-size: 11px; line-height: 1; }
+  .vote .n { font-size: 19px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+  .vote:hover { border-color: var(--accent); }
+  .vote:active { transform: translateY(3px); box-shadow: none; }
+  .vote[aria-pressed="true"] {
+    transform: translateY(2px);
+    color: var(--good);
+    border-color: var(--good);
+    box-shadow: 0 1px 0 #04060a, inset 0 0 0 1px var(--good), 0 0 12px color-mix(in srgb, var(--good) 45%, transparent);
+  }
+  .vote[aria-pressed="true"] .n { color: var(--good); }
+  /* Játékikon: alul a monogram, rajta a kép, ha van (és ha betölt) */
+  .icon {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font: 700 15px var(--mono);
+    color: var(--bg);
+    background: hsl(var(--h, 190) 65% 60%);
+    border-radius: 6px;
+  }
+  /* Világos alap, mert a logók fehér háttérre készültek */
+  .icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #e6ecf5; }
+  @media (max-width: 420px) { .icon { width: 38px; height: 38px; font-size: 13px; } .game { gap: 9px; } }
+  .game .title { font: 600 16px/1.3 var(--mono); overflow-wrap: anywhere; }
+  .game .rank { margin-right: 8px; font-weight: 400; color: var(--muted); }
+  .game.lead .rank { color: var(--warn); text-shadow: 0 0 8px color-mix(in srgb, var(--warn) 55%, transparent); }
+  .bar { height: 6px; margin: 7px 0; border-radius: 3px; background: var(--bg); overflow: hidden; }
+  .bar i {
+    display: block;
+    width: var(--w, 0%);
+    height: 100%;
+    border-radius: 3px;
+    background: var(--good);
+    transition: width 0.2s;
+  }
+  .game.lead .bar i { background: var(--warn); }
+  .voters { display: flex; flex-wrap: wrap; gap: 3px 14px; min-height: 19px; font-size: 13px; color: var(--muted); }
+  .voters span { display: inline-flex; align-items: center; gap: 6px; }
+  .del { padding: 6px 10px; }
+  .empty.err { color: var(--bad); }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1><span class="lan">LAN</span>tár</h1>
-    <p>LAN party időpontkereső · 2026. december – 2027. január</p>
+    <p>LAN party időpontkereső és játékszavazó · 2026. december – 2027. január</p>
     <div class="rgb" aria-hidden="true"></div>
   </header>
 
@@ -270,11 +418,20 @@
     <p id="hint" class="hint"></p>
   </section>
 
+  <div class="tabs" role="tablist" aria-label="Nézetek">
+    <button id="tab-naptar" class="tab" type="button" role="tab" aria-controls="panel-naptar" aria-selected="true">Időpont</button>
+    <button id="tab-jatekok" class="tab" type="button" role="tab" aria-controls="panel-jatekok" aria-selected="false" tabindex="-1">Játékok <span id="games-count" class="count"></span></button>
+  </div>
+
+  <div id="panel-naptar" role="tabpanel" aria-labelledby="tab-naptar">
   <section class="card">
     <div id="months" class="months"></div>
     <div class="legend">
       <span><i class="sw mine"></i> neked nem jó</span>
-      <span><i class="sw busy"></i> valakinek nem jó (minél pirosabb, annál többnek)</span>
+      <span><i class="sw l1"></i> 1 játékosnak nem jó</span>
+      <span><i class="sw l2"></i> 2 játékosnak nem jó</span>
+      <span><i class="sw l3"></i> 3 játékosnak nem jó</span>
+      <span><i class="sw l4"></i> 4 vagy több játékosnak nem jó</span>
       <span><i class="sw free"></i> mindenkinek jó</span>
       <span><i class="dot" style="--h: 190"></i> egy LED = egy játékos, aki nem ér rá</span>
     </div>
@@ -289,6 +446,22 @@
     <h2>Játékosok – kinek mikor nem jó</h2>
     <div id="people"></div>
   </section>
+  </div>
+
+  <div id="panel-jatekok" role="tabpanel" aria-labelledby="tab-jatekok" hidden>
+  <section class="card">
+    <h2>Játék javaslása</h2>
+    <form id="game-form" class="who">
+      <input id="game-name" maxlength="40" autocomplete="off" spellcheck="false" placeholder="a játék neve, pl. Counter-Strike 2" aria-label="A javasolt játék neve">
+      <button class="btn add" type="submit">+ Hozzáadás</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Szavazás – mivel játsszunk?</h2>
+    <div id="games"></div>
+  </section>
+  </div>
 </main>
 
 <script type="module">
@@ -317,6 +490,7 @@ const firebaseConfig = {
 
 const FIREBASE_VERSION = '10.12.2';
 const DB_ROOT = 'naptar/people';
+const GAMES_ROOT = 'naptar/games';
 
 const MONTHS = [{ y: 2026, m: 11 }, { y: 2027, m: 0 }];
 const MONTH_NAMES = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
@@ -371,15 +545,36 @@ let hues = new Map(); // kulcs -> színárnyalat, csatlakozási sorrendben kiosz
 let myName = storage.getItem('naptar-nev') || '';
 let focusKey = null;  // a kiemelt résztvevő kulcsa
 let store = null;
+let games = {};       // kulcs -> { name, by, byName, added, votes: { személykulcs: 'Név' } }
+let voterNames = new Map(); // azok neve, akik csak játékra szavaztak, a naptárban még nem jelöltek
+let gamesError = '';
+let tab = 'naptar';   // 'naptar' vagy 'jatekok'
 
 // A névből adatbázis-kulcs lesz: kisbetűs, a Firebase-ben tiltott jelek nélkül.
 const keyOf = (name) => name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '_');
-const nameOf = (key) => (people[key] && people[key].name) || key;
+const nameOf = (key) => (people[key] && people[key].name) || voterNames.get(key) || key;
+// Ha a név már létezik, az eredeti írásmódját tartjuk meg.
+const myDisplayName = () => {
+  const me = keyOf(myName);
+  return nameOf(me) === me ? myName.trim() : nameOf(me);
+};
 const isBlocked = (key, date) => Boolean(people[key] && people[key].days && people[key].days[date]);
+const votersOf = (game) => Object.keys((game && game.votes) || {});
+const hasVoted = (gameKey, key) => Boolean(games[gameKey] && games[gameKey].votes && games[gameKey].votes[key]);
+function collectVoterNames() {
+  voterNames = new Map();
+  for (const game of Object.values(games)) {
+    for (const [key, name] of Object.entries(game.votes || {})) {
+      if (!people[key] && !voterNames.has(key)) voterNames.set(key, typeof name === 'string' && name ? name : key);
+    }
+  }
+}
 // Mindenki a csatlakozása sorrendjében kap színt; az aranyszög miatt a szomszédos színek jól elütnek.
+// A csak szavazók a naptárban jelölők után következnek.
 function assignHues() {
   const order = Object.keys(people).sort((a, b) =>
     ((people[a].joined || 0) - (people[b].joined || 0)) || a.localeCompare(b));
+  order.push(...[...voterNames.keys()].sort());
   hues = new Map(order.map((key, i) => [key, Math.round((190 + i * 137.508) % 360)]));
 }
 const sortedKeys = () => Object.keys(people).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'hu'));
@@ -407,6 +602,9 @@ function buildCalendar() {
       const button = el('button', 'day');
       button.type = 'button';
       button.dataset.date = day.key;
+      // A csillanás késleltetése: átlósan, hullámban fut végig a hónapon.
+      const row = Math.floor((days[0].wd + day.d - 1) / 7);
+      button.style.setProperty('--sweep', `${((day.wd + row) * 0.09).toFixed(2)}s`);
       button.disabled = day.past;
       if (day.wd >= 5) button.classList.add('weekend');
       if (day.key === TODAY) button.classList.add('today');
@@ -455,6 +653,7 @@ function render() {
   const total = keys.length;
   const me = keyOf(myName);
   if (focusKey && !people[focusKey]) focusKey = null;
+  collectVoterNames();
   assignHues();
 
   // Naptárcellák
@@ -467,7 +666,8 @@ function render() {
     button.classList.toggle('mine', mine);
     button.classList.toggle('free', total > 0 && who.length === 0 && !day.past);
     button.classList.toggle('dim', Boolean(focusKey) && !who.includes(focusKey));
-    button.style.setProperty('--heat', who.length ? `${Math.round(14 + 44 * who.length / total)}%` : '0%');
+    const level = Math.min(who.length, 4);
+    for (let i = 1; i <= 4; i++) button.classList.toggle(`l${i}`, level === i);
     button.setAttribute('aria-pressed', String(mine));
 
     dots.replaceChildren(...who.slice(0, MAX_DOTS).map(makeDot));
@@ -534,26 +734,193 @@ function render() {
     option.value = nameOf(key);
     return option;
   }));
-  $('clear').hidden = !(me && people[me]);
-  $('hint').textContent = me
-    ? 'Kattints azokra a napokra, amikor fixen nem érsz rá (egérrel húzva több napot is kijelölhetsz). Újabb kattintás visszavonja.'
-    : 'Írd be a neved, aztán kattints azokra a napokra, amikor fixen nem érsz rá.';
+  $('clear').hidden = !(tab === 'naptar' && me && people[me]);
+  if (tab === 'jatekok') {
+    $('hint').textContent = me
+      ? 'Szavazz a ▲ gombbal – akárhány játékra szavazhatsz, újabb kattintás visszavonja. Ha hiányzik valami, javasold.'
+      : 'Írd be a neved, aztán szavazz a játékokra, vagy javasolj újat.';
+  } else {
+    $('hint').textContent = me
+      ? 'Kattints azokra a napokra, amikor fixen nem érsz rá (egérrel húzva több napot is kijelölhetsz). Újabb kattintás visszavonja.'
+      : 'Írd be a neved, aztán kattints azokra a napokra, amikor fixen nem érsz rá.';
+  }
+
+  renderGames(me);
+}
+
+// Játékok rangsora: szavazatszám szerint, azonos állásnál a korábban javasolt van elöl.
+function renderGames(me) {
+  const list = Object.keys(games)
+    .map((key) => ({ key, game: games[key], voters: votersOf(games[key]) }))
+    .sort((a, b) => (b.voters.length - a.voters.length)
+      || ((a.game.added || 0) - (b.game.added || 0))
+      || a.key.localeCompare(b.key));
+  const everyone = new Set(list.flatMap((entry) => entry.voters));
+  const max = Math.max(0, ...list.map((entry) => entry.voters.length));
+  $('games-count').textContent = list.length ? `(${list.length})` : '';
+
+  const box = $('games');
+  // Az újrarajzolás után a fókusz maradjon ugyanazon a gombon.
+  const active = document.activeElement;
+  const focused = active && box.contains(active) ? { key: active.dataset.game, del: active.classList.contains('del') } : null;
+  box.replaceChildren();
+  if (gamesError) box.append(el('p', 'empty err', gamesError));
+  if (!list.length) {
+    if (!gamesError) box.append(el('p', 'empty', 'Még nincs javasolt játék. Írd be fent az elsőt!'));
+    return;
+  }
+
+  const ul = el('ul', 'games');
+  list.forEach(({ key, game, voters }, i) => {
+    const mine = Boolean(me) && voters.includes(me);
+    const names = voters.map(nameOf).sort((a, b) => a.localeCompare(b, 'hu'));
+    const item = el('li', 'game');
+    if (max > 0 && voters.length === max) item.classList.add('lead');
+
+    const vote = el('button', 'vote');
+    vote.type = 'button';
+    vote.dataset.game = key;
+    vote.setAttribute('aria-pressed', String(mine));
+    vote.setAttribute('aria-label', `${game.name}: ${voters.length} szavazat – ${mine ? 'szavazat visszavonása' : 'szavazok rá'}`);
+    vote.title = mine ? 'Szavaztál rá – kattints a visszavonáshoz' : 'Kattints, ha ezzel játszanál';
+    vote.append(el('span', 'arrow', '▲'), el('span', 'n', String(voters.length)));
+
+    const body = el('div', 'body');
+    const title = el('div', 'title');
+    title.append(el('span', 'rank', pad(i + 1)), game.name);
+    if (game.by) title.title = `Javasolta: ${game.byName || nameOf(game.by)}`;
+    const bar = el('div', 'bar');
+    const fill = el('i');
+    fill.style.setProperty('--w', `${everyone.size ? Math.round(100 * voters.length / everyone.size) : 0}%`);
+    bar.append(fill);
+    const who = el('div', 'voters');
+    if (!voters.length) who.textContent = 'még senki nem szavazott rá';
+    for (const voter of [...voters].sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'hu'))) {
+      const chip = el('span');
+      chip.append(makeDot(voter), nameOf(voter));
+      who.append(chip);
+    }
+    bar.title = names.length ? `${voters.length} / ${everyone.size} szavazó: ${names.join(', ')}` : '';
+    body.append(title, bar, who);
+    item.append(vote, makeIcon(key, game), body);
+
+    // Törölni a javaslója tudja, vagy bárki, ha már senki nem szavaz rá.
+    if (me && (game.by === me || !voters.length)) {
+      const del = el('button', 'btn del', '✕');
+      del.type = 'button';
+      del.dataset.game = key;
+      del.title = 'Játék törlése a listáról';
+      del.setAttribute('aria-label', `${game.name} törlése a listáról`);
+      item.append(del);
+    }
+    ul.append(item);
+  });
+  box.append(ul);
+
+  if (focused) {
+    const again = [...box.querySelectorAll(focused.del ? '.del' : '.vote')].find((node) => node.dataset.game === focused.key);
+    if (again) again.focus();
+  }
+}
+
+// ---------- játékikonok ----------
+// Az ikon a játék angol Wikipedia-szócikkének képe (borító vagy logó). A találat a játék mellé
+// mentődik, így mindenki ugyanazt látja, és nem kell újra keresni. Találat nélkül monogram látszik.
+const ICON_HOST = /^https:\/\/(upload|thumb)\.wikimedia\.org\//;
+const iconTried = new Set(); // ebben a munkamenetben már keresett játékok
+let iconQueue = Promise.resolve();
+
+function makeIcon(key, game) {
+  const words = game.name.trim().split(/\s+/);
+  const letters = words.length > 1 ? [words[0], words[1]].map((word) => Array.from(word)[0]) : Array.from(words[0]).slice(0, 2);
+  const tile = el('span', 'icon', letters.join('').toUpperCase());
+  tile.setAttribute('aria-hidden', 'true');
+  tile.style.setProperty('--h', Array.from(key).reduce((sum, ch) => (sum * 31 + ch.codePointAt(0)) % 360, 7));
+  if (typeof game.icon === 'string' && ICON_HOST.test(game.icon)) {
+    const img = el('img');
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => img.remove()); // ha nem tölt be, marad a monogram
+    img.src = game.icon;
+    tile.append(img);
+  }
+  return tile;
+}
+
+// Szócikkek lekérése; csak azok maradnak, amelyeknek a rövid leírása szerint játékról szólnak.
+async function wikiPages(extra) {
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', redirects: '1',
+    prop: 'pageimages|description', piprop: 'thumbnail', pithumbsize: '96', pilicense: 'any', ...extra,
+  });
+  const response = await fetch(`https://en.wikipedia.org/w/api.php?${params}`);
+  if (!response.ok) throw new Error(`Wikipedia: HTTP ${response.status}`);
+  const data = await response.json();
+  return Object.values((data.query && data.query.pages) || {}).filter((page) => /game/i.test(page.description || ''));
+}
+
+// Visszaadja a játék képének címét, vagy üres szöveget, ha nincs használható találat.
+async function findGameIcon(name) {
+  const title = name.replace(/[|\[\]{}<>#]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!title) return '';
+  // 1. pontos szócikkcím (átirányításokkal együtt); a „(video game)” jelölésű az erősebb találat
+  const exact = await wikiPages({ titles: `${title} (video game)|${title}` });
+  let page = exact.find((candidate) => /\(video game\)$/.test(candidate.title)) || exact[0];
+  // 2. keresés: a névhez legjobban illő című játék-szócikk
+  if (!page) {
+    const simplify = (text) => text.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const want = simplify(title);
+    const score = (candidate) => {
+      const got = simplify(candidate.title);
+      return (got === want ? 100 : got.startsWith(want) || want.startsWith(got) ? 50 : 0) - candidate.index;
+    };
+    const found = await wikiPages({ generator: 'search', gsrsearch: `${title} video game`, gsrlimit: '6' });
+    page = found.sort((a, b) => score(b) - score(a))[0];
+  }
+  if (!page) return '';
+
+  let src = page.thumbnail && page.thumbnail.source;
+  if (!src) {
+    // Nincs kiemelt kép: a szócikk első képe (jellemzően a logó).
+    const media = await fetch(`https://en.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(page.title.replace(/ /g, '_'))}`);
+    const items = media.ok ? (await media.json()).items || [] : [];
+    const first = items.find((item) => item.type === 'image' && item.srcset && item.srcset[0] && item.srcset[0].src);
+    if (first) src = first.srcset[0].src.replace(/\/\d+px-/, '/120px-');
+  }
+  if (!src) return '';
+  if (src.startsWith('//')) src = `https:${src}`;
+  src = src.split('?')[0];
+  return ICON_HOST.test(src) ? src : '';
+}
+
+// Az ikon nélküli játékokhoz egyesével keresünk képet; az eredmény (akár az üres is) elmentődik.
+function fetchMissingIcons() {
+  if (!store) return;
+  for (const key of [...iconTried]) if (!games[key]) iconTried.delete(key);
+  for (const [key, game] of Object.entries(games)) {
+    if (game.icon !== undefined || iconTried.has(key)) continue;
+    iconTried.add(key);
+    iconQueue = iconQueue
+      .then(() => findGameIcon(game.name))
+      .then((url) => { if (games[key] && games[key].icon === undefined) store.setIcon(key, url); })
+      .catch(() => {}); // hálózati hiba: marad a monogram, legközelebb újra próbáljuk
+  }
 }
 
 // ---------- jelölés ----------
-function askForName() {
-  nameInput.focus();
-  nameInput.classList.remove('shake');
-  void nameInput.offsetWidth; // az animáció újraindításához
-  nameInput.classList.add('shake');
+function shake(input) {
+  input.focus();
+  input.classList.remove('shake');
+  void input.offsetWidth; // az animáció újraindításához
+  input.classList.add('shake');
 }
+const askForName = () => shake(nameInput);
 
 function setDay(date, on) {
   const me = keyOf(myName);
   if (!me) return askForName();
   if (!store || isBlocked(me, date) === on) return;
-  // Ha a név már létezik, az eredeti írásmódját tartjuk meg.
-  store.setDay(me, nameOf(me) === me ? myName.trim() : nameOf(me), date, on);
+  store.setDay(me, myDisplayName(), date, on);
 }
 
 function dayFromEvent(event) {
@@ -613,6 +980,65 @@ $('people').addEventListener('click', (event) => {
   render();
 });
 
+// ---------- játékszavazás ----------
+$('game-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const input = $('game-name');
+  const title = input.value.trim().replace(/\s+/g, ' ');
+  const key = keyOf(title);
+  const me = keyOf(myName);
+  if (!me) return askForName();
+  if (!key || !store) return shake(input);
+  // Ha már a listán van, új sor helyett szavazat megy rá.
+  if (!games[key]) store.addGame(key, title, me, myDisplayName());
+  else if (!hasVoted(key, me)) store.setVote(key, me, myDisplayName(), true);
+  input.value = '';
+});
+
+$('games').addEventListener('click', (event) => {
+  const button = event.target.closest('.vote, .del');
+  if (!button || !store) return;
+  const key = button.dataset.game;
+  if (!games[key]) return;
+  const me = keyOf(myName);
+  if (!me) return askForName();
+  if (button.classList.contains('del')) {
+    const count = votersOf(games[key]).length;
+    const text = `Törlöd a listáról: ${games[key].name}?` + (count ? ` (${count} szavazat is elvész)` : '');
+    if (confirm(text)) store.removeGame(key);
+  } else {
+    store.setVote(key, me, myDisplayName(), !hasVoted(key, me));
+  }
+});
+
+// ---------- fülek ----------
+// Az aktív fül a címsor #-részében él, így a játékszavazás közvetlenül linkelhető (…#jatekok).
+const TABS = ['naptar', 'jatekok'];
+function applyTab() {
+  tab = location.hash === '#jatekok' ? 'jatekok' : 'naptar';
+  for (const name of TABS) {
+    const on = name === tab;
+    $(`tab-${name}`).setAttribute('aria-selected', String(on));
+    $(`tab-${name}`).tabIndex = on ? 0 : -1;
+    $(`panel-${name}`).hidden = !on;
+  }
+  render();
+}
+function selectTab(name) {
+  if (name === tab) return;
+  location.hash = name;
+}
+for (const name of TABS) {
+  $(`tab-${name}`).addEventListener('click', () => selectTab(name));
+  $(`tab-${name}`).addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const next = TABS[(TABS.indexOf(name) + (event.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    selectTab(next);
+    $(`tab-${next}`).focus();
+  });
+}
+window.addEventListener('hashchange', applyTab);
+
 // ---------- tárolás ----------
 function setStatus(kind, text) {
   const status = $('status');
@@ -625,19 +1051,52 @@ function onData(data) {
   render();
 }
 
+function onGames(data) {
+  // Név nélküli (pl. törlés közben félbemaradt) bejegyzést nem mutatunk.
+  games = {};
+  for (const [key, game] of Object.entries(data && typeof data === 'object' ? data : {})) {
+    if (game && typeof game === 'object' && typeof game.name === 'string' && game.name) games[key] = game;
+  }
+  gamesError = '';
+  render();
+  fetchMissingIcons();
+}
+
 // Helyi próbamód: minden a böngésző localStorage-ában marad.
 function makeLocalStore() {
   const KEY = 'naptar-helyi';
-  const load = () => {
-    try { return JSON.parse(storage.getItem(KEY)) || {}; } catch { return {}; }
+  const GAMES_KEY = 'naptar-helyi-jatekok';
+  const load = (key) => {
+    try { return JSON.parse(storage.getItem(key)) || {}; } catch { return {}; }
   };
-  let data = load();
+  let data = load(KEY);
+  let gameData = load(GAMES_KEY);
   const save = () => { storage.setItem(KEY, JSON.stringify(data)); onData(data); };
+  const saveGames = () => { storage.setItem(GAMES_KEY, JSON.stringify(gameData)); onGames(gameData); };
   window.addEventListener('storage', (event) => {
-    if (event.key === KEY) { data = load(); onData(data); }
+    if (event.key === KEY) { data = load(KEY); onData(data); }
+    if (event.key === GAMES_KEY) { gameData = load(GAMES_KEY); onGames(gameData); }
   });
   onData(data);
+  onGames(gameData);
   return {
+    addGame(key, name, by, byName) {
+      gameData[key] = { name, by, byName, added: Date.now(), votes: { [by]: byName } };
+      saveGames();
+    },
+    setVote(gameKey, key, name, on) {
+      const game = gameData[gameKey];
+      if (!game) return;
+      game.votes = game.votes || {};
+      if (on) game.votes[key] = name; else delete game.votes[key];
+      saveGames();
+    },
+    setIcon(key, icon) {
+      if (!gameData[key]) return;
+      gameData[key].icon = icon;
+      saveGames();
+    },
+    removeGame(key) { delete gameData[key]; saveGames(); },
     setDay(key, name, date, on) {
       const person = data[key] || (data[key] = { joined: Date.now() });
       person.name = name;
@@ -659,11 +1118,36 @@ async function makeFirebaseStore(config) {
   const db = fb.getDatabase(initializeApp(config));
   const fail = (error) => setStatus('error', `Hiba: ${error.message}`);
   fb.onValue(fb.ref(db, DB_ROOT), (snapshot) => onData(snapshot.val()), fail);
+  fb.onValue(fb.ref(db, GAMES_ROOT), (snapshot) => onGames(snapshot.val()), (error) => {
+    gamesError = `A játéklista nem érhető el (${error.message}). A Firebase-szabályokban engedélyezni kell a „${GAMES_ROOT}” ágat.`;
+    render();
+  });
   fb.onValue(fb.ref(db, '.info/connected'), (snapshot) => {
     if (snapshot.val()) setStatus('online', 'Online · közös naptár');
     else setStatus('', 'Kapcsolódás…');
   });
+  // A játékoknál a tiltott írás a leggyakoribb hiba: ilyenkor a szabályokban hiányzik az ág.
+  const failGame = (error) => {
+    gamesError = /permission/i.test(error.message)
+      ? `A mentés nem sikerült: a Firebase-szabályok nem engedik írni a „${GAMES_ROOT}” ágat.`
+      : `A mentés nem sikerült: ${error.message}`;
+    render();
+  };
   return {
+    addGame(key, name, by, byName) {
+      // update, nem set: ha ketten egyszerre javasolják ugyanazt, mindkét szavazat megmarad.
+      fb.update(fb.ref(db, `${GAMES_ROOT}/${key}`), { name, by, byName, added: Date.now(), [`votes/${by}`]: byName }).catch(failGame);
+    },
+    setVote(gameKey, key, name, on) {
+      fb.update(fb.ref(db, `${GAMES_ROOT}/${gameKey}/votes`), { [key]: on ? name : null }).catch(failGame);
+    },
+    setIcon(key, icon) {
+      // Csendben: az ikon csak dísz, a hibája ne takarja ki a szavazást.
+      fb.update(fb.ref(db, `${GAMES_ROOT}/${key}`), { icon }).catch(() => {});
+    },
+    removeGame(key) {
+      fb.remove(fb.ref(db, `${GAMES_ROOT}/${key}`)).catch(failGame);
+    },
     setDay(key, name, date, on) {
       const changes = { name, [`days/${date}`]: on ? true : null };
       if (!people[key]) changes.joined = Date.now();
@@ -676,7 +1160,7 @@ async function makeFirebaseStore(config) {
 }
 
 buildCalendar();
-render();
+applyTab();
 
 if (!firebaseConfig) {
   store = makeLocalStore();
@@ -693,6 +1177,7 @@ if (!firebaseConfig) {
     setStatus('error', `Nem sikerült a Firebase-hez kapcsolódni · helyi mód (${error.message})`);
   }
 }
+fetchMissingIcons();
 </script>
 </body>
 </html>

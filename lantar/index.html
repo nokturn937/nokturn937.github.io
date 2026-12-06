@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANtár – mikor nem jó a LAN party?</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0d13;
+    --card: #111620;
+    --ink: #e6ecf5;
+    --muted: #8a94a8;
+    --line: #262f40;
+    --cell: #19202d;
+    --weekend: #202a3d;
+    --bad: #ff3d6e;
+    --good: #39ff88;
+    --accent: #2de2e6;
+    --warn: #ffb02e;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(45, 226, 230, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45, 226, 230, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  /* Fejléc */
+  header h1 {
+    margin: 0;
+    font: 700 38px/1.1 var(--mono);
+    letter-spacing: -0.02em;
+  }
+  header h1 .lan {
+    color: var(--good);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--good) 65%, transparent);
+  }
+  header h1::after {
+    content: "_";
+    color: var(--accent);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  header p { margin: 6px 0 0; color: var(--muted); font-family: var(--mono); font-size: 14px; }
+  .rgb {
+    height: 3px;
+    margin-top: 16px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #ff3d6e, #ffb02e, #39ff88, #2de2e6, #7a5cff, #ff3d6e, #ffb02e, #39ff88);
+    background-size: 200% 100%;
+    box-shadow: 0 0 14px rgba(45, 226, 230, 0.35);
+    animation: rgb 8s linear infinite;
+  }
+  @keyframes rgb { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rgb, header h1::after { animation: none; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font: 600 14px/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .card h2::before { content: "> "; color: var(--good); }
+
+  /* Név megadása */
+  .who { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .who label { font: 600 14px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .who input {
+    flex: 1 1 200px;
+    max-width: 320px;
+    font: 16px var(--mono);
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 9px 12px;
+  }
+  .who input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+  .who input:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .who input.shake { animation: shake 0.35s; border-color: var(--bad); }
+  @keyframes shake {
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+  .btn {
+    font: 14px var(--mono);
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+  .btn:hover { color: var(--bad); border-color: var(--bad); }
+  .hint { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+
+  .status {
+    margin-left: auto;
+    font: 12px var(--mono);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .status.online::before { background: var(--good); box-shadow: 0 0 8px var(--good); }
+  .status.error { color: var(--bad); }
+  .status.error::before { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+
+  /* Naptár – a napok billentyűk, a bejelölt nap „lenyomva” marad */
+  .months { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 780px) { .months { grid-template-columns: 1fr 1fr; } }
+  .month { container-type: inline-size; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 5px; }
+  .wd { text-align: center; font: 11px var(--mono); text-transform: uppercase; color: var(--muted); }
+
+  .day {
+    --heat: 0%;
+    --base: var(--cell);
+    aspect-ratio: 1 / 1;
+    min-height: 46px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5px 6px;
+    text-align: left;
+    font-family: var(--mono);
+    color: inherit;
+    background: color-mix(in srgb, var(--bad) var(--heat), var(--base));
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 3px 0 #04060a;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow: hidden;
+    transition: transform 0.06s, box-shadow 0.06s;
+  }
+  .day.weekend { --base: var(--weekend); }
+  .day.free {
+    background: color-mix(in srgb, var(--good) 9%, var(--base));
+    border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+  }
+  .day.mine {
+    transform: translateY(2px);
+    border-color: var(--bad);
+    box-shadow: 0 1px 0 #04060a, inset 0 0 0 1px var(--bad), 0 0 12px color-mix(in srgb, var(--bad) 45%, transparent);
+  }
+  .day.mine .num::after { content: " ✕"; color: var(--bad); font-weight: 700; }
+  .day.today .num { color: var(--accent); font-weight: 700; text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .day:disabled { opacity: 0.3; cursor: default; }
+  .day.dim { opacity: 0.25; }
+  .day:not(:disabled):hover { border-color: var(--accent); }
+  .day:not(:disabled):active { transform: translateY(3px); box-shadow: none; }
+
+  .top { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .num { font-size: 14px; white-space: nowrap; }
+  .tag {
+    font: 10px system-ui, sans-serif;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @container (max-width: 400px) { .tag { display: none; } }
+
+  .dots { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; min-height: 8px; }
+  .dot {
+    --c: hsl(var(--h) 90% 62%);
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--c);
+    box-shadow: 0 0 0 1px var(--bg), 0 0 7px var(--c);
+    flex: none;
+  }
+  .more { font-size: 10px; color: var(--muted); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); background: var(--cell); }
+  .sw.mine { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad), 0 0 8px color-mix(in srgb, var(--bad) 45%, transparent); }
+  .sw.busy { background: color-mix(in srgb, var(--bad) 45%, var(--cell)); }
+  .sw.free { background: color-mix(in srgb, var(--good) 9%, var(--cell)); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+
+  /* Összesítők */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .chips li {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font: 13px var(--mono);
+    color: var(--good);
+    background: color-mix(in srgb, var(--good) 8%, var(--card));
+    border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line));
+  }
+  .chips.best li {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 8%, var(--card));
+    border-color: color-mix(in srgb, var(--warn) 40%, var(--line));
+  }
+  .empty { margin: 0; color: var(--muted); }
+
+  .people { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .person {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 7px 10px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .person:hover { background: var(--cell); }
+  .person[aria-pressed="true"] { background: var(--cell); border-color: var(--accent); }
+  .person .dot { align-self: center; }
+  .person .name { font: 600 15px var(--mono); white-space: nowrap; }
+  .person .me { color: var(--muted); font-weight: 400; }
+  .person .when { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span class="lan">LAN</span>tár</h1>
+    <p>LAN party időpontkereső · 2026. december – 2027. január</p>
+    <div class="rgb" aria-hidden="true"></div>
+  </header>
+
+  <section class="card">
+    <div class="who">
+      <label for="name">Játékos:</label>
+      <input id="name" list="names" maxlength="30" autocomplete="off" spellcheck="false" placeholder="a neved, pl. Roli">
+      <datalist id="names"></datalist>
+      <button id="clear" class="btn" type="button" hidden>Jelöléseim törlése</button>
+      <span id="status" class="status"></span>
+    </div>
+    <p id="hint" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <div id="months" class="months"></div>
+    <div class="legend">
+      <span><i class="sw mine"></i> neked nem jó</span>
+      <span><i class="sw busy"></i> valakinek nem jó (minél pirosabb, annál többnek)</span>
+      <span><i class="sw free"></i> mindenkinek jó</span>
+      <span><i class="dot" style="--h: 190"></i> egy LED = egy játékos, aki nem ér rá</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 id="free-title">Mindenkinek jó napok</h2>
+    <div id="free"></div>
+  </section>
+
+  <section class="card">
+    <h2>Játékosok – kinek mikor nem jó</h2>
+    <div id="people"></div>
+  </section>
+</main>
+
+<script type="module">
+// ===================== BEÁLLÍTÁS =====================
+// Ide másold be a Firebase-konzolból kapott konfigot (a `null` helyére).
+// Amíg `null`, az oldal helyi próbamódban fut: a jelölések csak ebben a böngészőben látszanak.
+//
+// Példa:
+// const firebaseConfig = {
+//   apiKey: "…",
+//   authDomain: "projekt.firebaseapp.com",
+//   databaseURL: "https://projekt-default-rtdb.europe-west1.firebasedatabase.app",
+//   projectId: "projekt",
+//   appId: "…"
+// };
+const firebaseConfig = {
+  apiKey: "AIzaSyBlsJ8uS4693yoxSbB0yCcm2IE_VZlqhPc",
+  authDomain: "lantar-606af.firebaseapp.com",
+  databaseURL: "https://lantar-606af-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "lantar-606af",
+  storageBucket: "lantar-606af.firebasestorage.app",
+  messagingSenderId: "677364681296",
+  appId: "1:677364681296:web:c09206061cc2e6a18edf55"
+};
+// =====================================================
+
+const FIREBASE_VERSION = '10.12.2';
+const DB_ROOT = 'naptar/people';
+
+const MONTHS = [{ y: 2026, m: 11 }, { y: 2027, m: 0 }];
+const MONTH_NAMES = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+const MONTH_SHORT = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+const WEEKDAYS = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'];
+const WEEKDAYS_LONG = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'];
+const TAGS = {
+  '2026-12-06': 'Mikulás',
+  '2026-12-24': 'Szenteste',
+  '2026-12-25': 'Karácsony',
+  '2026-12-26': 'Karácsony',
+  '2026-12-31': 'Szilveszter',
+  '2027-01-01': 'Újév',
+};
+const MAX_DOTS = 6;
+
+const pad = (n) => String(n).padStart(2, '0');
+const dateKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const now = new Date();
+const TODAY = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+// A két hónap összes napja, sorban.
+const DAYS = [];
+for (const { y, m } of MONTHS) {
+  const count = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= count; d++) {
+    const wd = (new Date(y, m, d).getDay() + 6) % 7; // 0 = hétfő
+    const key = dateKey(y, m, d);
+    DAYS.push({ key, y, m, d, wd, past: key < TODAY, index: DAYS.length });
+  }
+}
+
+// A localStorage nem mindenhol érhető el (pl. letiltott sütik mellett) – ilyenkor memóriában tárolunk.
+const storage = (() => {
+  try {
+    window.localStorage.getItem('naptar-nev');
+    return window.localStorage;
+  } catch {
+    const memory = new Map();
+    return {
+      getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+      setItem: (key, value) => { memory.set(key, String(value)); },
+    };
+  }
+})();
+
+const DAY_BY_KEY = new Map(DAYS.map((day) => [day.key, day]));
+
+// ---------- állapot ----------
+let people = {};      // kulcs -> { name, joined, days: { 'ÉÉÉÉ-HH-NN': true } }
+let hues = new Map(); // kulcs -> színárnyalat, csatlakozási sorrendben kiosztva
+let myName = storage.getItem('naptar-nev') || '';
+let focusKey = null;  // a kiemelt résztvevő kulcsa
+let store = null;
+
+// A névből adatbázis-kulcs lesz: kisbetűs, a Firebase-ben tiltott jelek nélkül.
+const keyOf = (name) => name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '_');
+const nameOf = (key) => (people[key] && people[key].name) || key;
+const isBlocked = (key, date) => Boolean(people[key] && people[key].days && people[key].days[date]);
+// Mindenki a csatlakozása sorrendjében kap színt; az aranyszög miatt a szomszédos színek jól elütnek.
+function assignHues() {
+  const order = Object.keys(people).sort((a, b) =>
+    ((people[a].joined || 0) - (people[b].joined || 0)) || a.localeCompare(b));
+  hues = new Map(order.map((key, i) => [key, Math.round((190 + i * 137.508) % 360)]));
+}
+const sortedKeys = () => Object.keys(people).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'hu'));
+
+// ---------- elemek ----------
+const $ = (id) => document.getElementById(id);
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const nameInput = $('name');
+const cells = new Map(); // dátum -> { button, dots }
+
+function buildCalendar() {
+  for (const { y, m } of MONTHS) {
+    const month = el('div', 'month');
+    month.append(el('h2', '', `${y}. ${MONTH_NAMES[m]}`));
+    const grid = el('div', 'grid');
+    for (const wd of WEEKDAYS) grid.append(el('div', 'wd', wd));
+    const days = DAYS.filter((day) => day.y === y && day.m === m);
+    for (let i = 0; i < days[0].wd; i++) grid.append(el('span'));
+    for (const day of days) {
+      const button = el('button', 'day');
+      button.type = 'button';
+      button.dataset.date = day.key;
+      button.disabled = day.past;
+      if (day.wd >= 5) button.classList.add('weekend');
+      if (day.key === TODAY) button.classList.add('today');
+      const top = el('span', 'top');
+      top.append(el('span', 'num', String(day.d)));
+      if (TAGS[day.key]) top.append(el('span', 'tag', TAGS[day.key]));
+      const dots = el('span', 'dots');
+      button.append(top, dots);
+      grid.append(button);
+      cells.set(day.key, { button, dots });
+    }
+    month.append(grid);
+    $('months').append(month);
+  }
+}
+
+// ---------- megjelenítés ----------
+function makeDot(key) {
+  const dot = el('i', 'dot');
+  dot.style.setProperty('--h', hues.get(key) ?? 190);
+  return dot;
+}
+
+// Egymást követő napok összevonása: [[első, utolsó], …]
+function toRanges(days) {
+  const ranges = [];
+  for (const day of days) {
+    const last = ranges[ranges.length - 1];
+    if (last && last[1].index + 1 === day.index) last[1] = day;
+    else ranges.push([day, day]);
+  }
+  return ranges;
+}
+
+function formatRange([a, b], withWeekday) {
+  const wd = (day) => WEEKDAYS[day.wd].toLowerCase();
+  if (a === b) return `${MONTH_SHORT[a.m]} ${a.d}.` + (withWeekday ? ` (${wd(a)})` : '');
+  const text = a.m === b.m
+    ? `${MONTH_SHORT[a.m]} ${a.d}–${b.d}.`
+    : `${MONTH_SHORT[a.m]} ${a.d}. – ${MONTH_SHORT[b.m]} ${b.d}.`;
+  return text + (withWeekday ? ` (${wd(a)}–${wd(b)})` : '');
+}
+
+function render() {
+  const keys = sortedKeys();
+  const total = keys.length;
+  const me = keyOf(myName);
+  if (focusKey && !people[focusKey]) focusKey = null;
+  assignHues();
+
+  // Naptárcellák
+  const blockedOn = new Map();
+  for (const day of DAYS) {
+    const who = keys.filter((key) => isBlocked(key, day.key));
+    blockedOn.set(day.key, who);
+    const { button, dots } = cells.get(day.key);
+    const mine = Boolean(me) && who.includes(me);
+    button.classList.toggle('mine', mine);
+    button.classList.toggle('free', total > 0 && who.length === 0 && !day.past);
+    button.classList.toggle('dim', Boolean(focusKey) && !who.includes(focusKey));
+    button.style.setProperty('--heat', who.length ? `${Math.round(14 + 44 * who.length / total)}%` : '0%');
+    button.setAttribute('aria-pressed', String(mine));
+
+    dots.replaceChildren(...who.slice(0, MAX_DOTS).map(makeDot));
+    if (who.length > MAX_DOTS) dots.append(el('span', 'more', `+${who.length - MAX_DOTS}`));
+
+    const label = `${MONTH_NAMES[day.m]} ${day.d}., ${WEEKDAYS_LONG[day.wd]}` + (TAGS[day.key] ? ` (${TAGS[day.key]})` : '');
+    const detail = day.past ? 'már elmúlt' : who.length ? `nem jó: ${who.map(nameOf).join(', ')}` : (total ? 'mindenkinek jó' : 'még nincs jelölés');
+    button.title = `${label} – ${detail}`;
+    button.setAttribute('aria-label', `${label}, ${detail}`);
+  }
+
+  // Mindenkinek jó napok
+  const upcoming = DAYS.filter((day) => !day.past);
+  const freeBox = $('free');
+  freeBox.replaceChildren();
+  $('free-title').textContent = 'Mindenkinek jó napok';
+  if (!total) {
+    freeBox.append(el('p', 'empty', 'Még senki nem jelölt semmit.'));
+  } else {
+    const freeDays = upcoming.filter((day) => blockedOn.get(day.key).length === 0);
+    const list = el('ul', 'chips');
+    if (freeDays.length) {
+      for (const range of toRanges(freeDays)) list.append(el('li', '', formatRange(range, true)));
+    } else if (upcoming.length) {
+      const min = Math.min(...upcoming.map((day) => blockedOn.get(day.key).length));
+      $('free-title').textContent = 'Nincs mindenkinek jó nap – a legjobbak';
+      list.classList.add('best');
+      for (const day of upcoming.filter((d) => blockedOn.get(d.key).length === min)) {
+        const names = blockedOn.get(day.key).map(nameOf).join(', ');
+        list.append(el('li', '', `${formatRange([day, day], true)} – nem jó: ${names}`));
+      }
+    }
+    freeBox.append(list);
+  }
+
+  // Résztvevők
+  const peopleBox = $('people');
+  peopleBox.replaceChildren();
+  if (!total) {
+    peopleBox.append(el('p', 'empty', 'Még nincs játékos. Itt jelenik meg, hogy ki mikor nem ér rá.'));
+  } else {
+    const list = el('ul', 'people');
+    for (const key of keys) {
+      const row = el('button', 'person');
+      row.type = 'button';
+      row.dataset.key = key;
+      row.setAttribute('aria-pressed', String(focusKey === key));
+      row.title = 'Kattints, hogy csak az ő napjai látszódjanak a naptárban';
+      const name = el('span', 'name', nameOf(key));
+      if (key === me) name.append(el('span', 'me', ' (te)'));
+      const days = DAYS.filter((day) => isBlocked(key, day.key));
+      const when = days.length ? toRanges(days).map((r) => formatRange(r, false)).join(', ') : 'minden nap jó';
+      row.append(makeDot(key), name, el('span', 'when', when));
+      const item = el('li');
+      item.append(row);
+      list.append(item);
+    }
+    peopleBox.append(list);
+  }
+
+  // Névmező környéke
+  $('names').replaceChildren(...keys.map((key) => {
+    const option = el('option');
+    option.value = nameOf(key);
+    return option;
+  }));
+  $('clear').hidden = !(me && people[me]);
+  $('hint').textContent = me
+    ? 'Kattints azokra a napokra, amikor fixen nem érsz rá (egérrel húzva több napot is kijelölhetsz). Újabb kattintás visszavonja.'
+    : 'Írd be a neved, aztán kattints azokra a napokra, amikor fixen nem érsz rá.';
+}
+
+// ---------- jelölés ----------
+function askForName() {
+  nameInput.focus();
+  nameInput.classList.remove('shake');
+  void nameInput.offsetWidth; // az animáció újraindításához
+  nameInput.classList.add('shake');
+}
+
+function setDay(date, on) {
+  const me = keyOf(myName);
+  if (!me) return askForName();
+  if (!store || isBlocked(me, date) === on) return;
+  // Ha a név már létezik, az eredeti írásmódját tartjuk meg.
+  store.setDay(me, nameOf(me) === me ? myName.trim() : nameOf(me), date, on);
+}
+
+function dayFromEvent(event) {
+  const button = event.target.closest && event.target.closest('.day');
+  return button && !button.disabled ? button.dataset.date : null;
+}
+
+// Egérrel: lenyomás + húzás több napot is jelöl. Érintéssel és billentyűzettel: sima kattintás.
+let drag = null;          // { on, start } – húzás közben a kezdőnaptól az egérig minden nap erre az állapotra vált
+let handledByMouse = false;
+
+$('months').addEventListener('pointerdown', (event) => {
+  if (event.pointerType !== 'mouse' || event.button !== 0) return;
+  const date = dayFromEvent(event);
+  if (!date) return;
+  handledByMouse = true;
+  event.preventDefault(); // ne jelölődjön ki szöveg húzás közben, és a fókusz se ugorjon el
+  if (!keyOf(myName)) return askForName();
+  drag = { on: !isBlocked(keyOf(myName), date), start: DAY_BY_KEY.get(date).index };
+  setDay(date, drag.on);
+});
+$('months').addEventListener('pointerover', (event) => {
+  if (!drag) return;
+  const date = dayFromEvent(event);
+  if (!date) return;
+  const end = DAY_BY_KEY.get(date).index;
+  for (let i = Math.min(drag.start, end); i <= Math.max(drag.start, end); i++) {
+    if (!DAYS[i].past) setDay(DAYS[i].key, drag.on);
+  }
+});
+window.addEventListener('pointerup', () => {
+  drag = null;
+  setTimeout(() => { handledByMouse = false; }, 0);
+});
+$('months').addEventListener('click', (event) => {
+  if (handledByMouse) { handledByMouse = false; return; }
+  const date = dayFromEvent(event);
+  if (date) setDay(date, !isBlocked(keyOf(myName), date));
+});
+
+nameInput.value = myName;
+nameInput.addEventListener('input', () => {
+  myName = nameInput.value;
+  storage.setItem('naptar-nev', myName.trim());
+  render();
+});
+
+$('clear').addEventListener('click', () => {
+  const me = keyOf(myName);
+  if (me && people[me] && confirm(`Törlöd ${nameOf(me)} összes jelölését?`)) store.removePerson(me);
+});
+
+$('people').addEventListener('click', (event) => {
+  const row = event.target.closest('.person');
+  if (!row) return;
+  focusKey = focusKey === row.dataset.key ? null : row.dataset.key;
+  render();
+});
+
+// ---------- tárolás ----------
+function setStatus(kind, text) {
+  const status = $('status');
+  status.className = `status ${kind}`;
+  status.textContent = text;
+}
+
+function onData(data) {
+  people = data && typeof data === 'object' ? data : {};
+  render();
+}
+
+// Helyi próbamód: minden a böngésző localStorage-ában marad.
+function makeLocalStore() {
+  const KEY = 'naptar-helyi';
+  const load = () => {
+    try { return JSON.parse(storage.getItem(KEY)) || {}; } catch { return {}; }
+  };
+  let data = load();
+  const save = () => { storage.setItem(KEY, JSON.stringify(data)); onData(data); };
+  window.addEventListener('storage', (event) => {
+    if (event.key === KEY) { data = load(); onData(data); }
+  });
+  onData(data);
+  return {
+    setDay(key, name, date, on) {
+      const person = data[key] || (data[key] = { joined: Date.now() });
+      person.name = name;
+      person.days = person.days || {};
+      if (on) person.days[date] = true; else delete person.days[date];
+      save();
+    },
+    removePerson(key) { delete data[key]; save(); },
+  };
+}
+
+// Közös mód: Firebase Realtime Database, valós idejű frissítéssel.
+async function makeFirebaseStore(config) {
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const [{ initializeApp }, fb] = await Promise.all([
+    import(`${base}/firebase-app.js`),
+    import(`${base}/firebase-database.js`),
+  ]);
+  const db = fb.getDatabase(initializeApp(config));
+  const fail = (error) => setStatus('error', `Hiba: ${error.message}`);
+  fb.onValue(fb.ref(db, DB_ROOT), (snapshot) => onData(snapshot.val()), fail);
+  fb.onValue(fb.ref(db, '.info/connected'), (snapshot) => {
+    if (snapshot.val()) setStatus('online', 'Online · közös naptár');
+    else setStatus('', 'Kapcsolódás…');
+  });
+  return {
+    setDay(key, name, date, on) {
+      const changes = { name, [`days/${date}`]: on ? true : null };
+      if (!people[key]) changes.joined = Date.now();
+      fb.update(fb.ref(db, `${DB_ROOT}/${key}`), changes).catch(fail);
+    },
+    removePerson(key) {
+      fb.remove(fb.ref(db, `${DB_ROOT}/${key}`)).catch(fail);
+    },
+  };
+}
+
+buildCalendar();
+render();
+
+if (!firebaseConfig) {
+  store = makeLocalStore();
+  setStatus('', 'Helyi próbamód · csak ebben a böngészőben látszik');
+} else if (!firebaseConfig.databaseURL) {
+  store = makeLocalStore();
+  setStatus('error', 'A Firebase-konfigból hiányzik a databaseURL · helyi mód');
+} else {
+  setStatus('', 'Kapcsolódás…');
+  try {
+    store = await makeFirebaseStore(firebaseConfig);
+  } catch (error) {
+    store = makeLocalStore();
+    setStatus('error', `Nem sikerült a Firebase-hez kapcsolódni · helyi mód (${error.message})`);
+  }
+}
+</script>
+</body>
+</html>

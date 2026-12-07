@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LANtár – mikor nem jó a LAN party?</title>
+<title>LANtár – LAN party, december 28.</title>
 <style>
   :root {
     color-scheme: dark;
@@ -128,7 +128,8 @@
     align-items: center;
     gap: 7px;
   }
-  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .status { min-width: 0; overflow-wrap: anywhere; } /* hosszú hibaüzenet se lógjon ki mobilon */
+  .status::before { flex: none; content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 8px var(--warn); }
   .status.online::before { background: var(--good); box-shadow: 0 0 8px var(--good); }
   .status.error { color: var(--bad); }
   .status.error::before { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
@@ -216,8 +217,13 @@
   .day.today:not(.l1, .l2, .l3, .l4) .num { color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
   .day:disabled { opacity: 0.3; cursor: default; }
   .day.dim { opacity: 0.25; }
-  .day:not(:disabled):hover { border-color: var(--accent); }
-  .day:not(:disabled):active { transform: translateY(3px); box-shadow: none; }
+  .months:not(.archived) .day:not(:disabled):hover { border-color: var(--accent); }
+  .months:not(.archived) .day:not(:disabled):active { transform: translateY(3px); box-shadow: none; }
+  /* Archív naptár: csak megtekinthető, a billentyűk nem nyomhatók */
+  .months.archived .day { cursor: default; }
+  /* A LAN party napja */
+  .day.party { outline: 2px solid var(--warn); outline-offset: 2px; }
+  .day.party .num::before { content: "★ "; }
 
   .top { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
   .num { font-size: 14px; white-space: nowrap; }
@@ -397,13 +403,77 @@
   .del { padding: 6px 10px; }
   .empty.err { color: var(--bad); }
   @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+
+  /* Nagy felirat a Játékok fülön: RGB színátmenet, neon ragyogás, időnként „glitch” rándulás */
+  .hero { margin: 26px 0 8px; padding: 0 4px; text-align: center; }
+  .hero-title {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    font: 800 clamp(34px, 6.4vw, 64px)/1.08 var(--mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .hero-title span span { display: inline-block; white-space: nowrap; }
+  .hero-main {
+    display: block;
+    color: transparent;
+    background: linear-gradient(90deg, #ff3d6e, #ffb02e, #39ff88, #2de2e6, #7a5cff, #ff3d6e, #ffb02e, #39ff88);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 10px rgba(45, 226, 230, 0.5)) drop-shadow(0 0 28px rgba(122, 92, 255, 0.4));
+    animation: rgb 6s linear infinite, hero-jolt 5s steps(1) infinite;
+  }
+  .hero-ghost {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .hero-ghost.g1 { color: #2de2e6; animation: hero-glitch-1 5s steps(1) infinite; }
+  .hero-ghost.g2 { color: #ff3d6e; animation: hero-glitch-2 5s steps(1) infinite; }
+  @keyframes hero-jolt {
+    0%, 91%, 97%, 100% { transform: none; }
+    92% { transform: translate(2px, 0) skewX(-4deg); }
+    94% { transform: translate(-2px, 1px); }
+    96% { transform: translate(1px, -1px) skewX(3deg); }
+  }
+  @keyframes hero-glitch-1 {
+    0%, 91%, 97%, 100% { opacity: 0; transform: none; clip-path: none; }
+    92% { opacity: 0.9; transform: translate(-6px, 1px); clip-path: inset(10% 0 60% 0); }
+    94% { opacity: 0.9; transform: translate(5px, -1px); clip-path: inset(55% 0 15% 0); }
+    96% { opacity: 0.9; transform: translate(-3px, 0); clip-path: inset(32% 0 40% 0); }
+  }
+  @keyframes hero-glitch-2 {
+    0%, 91%, 97%, 100% { opacity: 0; transform: none; clip-path: none; }
+    92% { opacity: 0.9; transform: translate(6px, -1px); clip-path: inset(48% 0 22% 0); }
+    94% { opacity: 0.9; transform: translate(-5px, 1px); clip-path: inset(8% 0 66% 0); }
+    96% { opacity: 0.9; transform: translate(3px, 0); clip-path: inset(70% 0 6% 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-main, .hero-ghost { animation: none; }
+  }
+
+  /* Archív fül */
+  .archive-note {
+    margin: 16px 0 0;
+    padding: 10px 14px;
+    font: 13px/1.5 var(--mono);
+    color: var(--muted);
+    border: 1px dashed color-mix(in srgb, var(--warn) 55%, var(--line));
+    border-radius: 8px;
+  }
+  .archive-note strong { color: var(--warn); }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1><span class="lan">LAN</span>tár</h1>
-    <p>LAN party időpontkereső és játékszavazó · 2026. december – 2027. január</p>
+    <p>LAN party · 2026. december 28. · játékszavazó</p>
     <div class="rgb" aria-hidden="true"></div>
   </header>
 
@@ -419,11 +489,12 @@
   </section>
 
   <div class="tabs" role="tablist" aria-label="Nézetek">
-    <button id="tab-naptar" class="tab" type="button" role="tab" aria-controls="panel-naptar" aria-selected="true">Időpont</button>
-    <button id="tab-jatekok" class="tab" type="button" role="tab" aria-controls="panel-jatekok" aria-selected="false" tabindex="-1">Játékok <span id="games-count" class="count"></span></button>
+    <button id="tab-jatekok" class="tab" type="button" role="tab" aria-controls="panel-jatekok" aria-selected="true">Játékok <span id="games-count" class="count"></span></button>
+    <button id="tab-naptar" class="tab" type="button" role="tab" aria-controls="panel-naptar" aria-selected="false" tabindex="-1">Archív</button>
   </div>
 
-  <div id="panel-naptar" role="tabpanel" aria-labelledby="tab-naptar">
+  <div id="panel-naptar" role="tabpanel" aria-labelledby="tab-naptar" hidden>
+  <p class="archive-note">Archív · az időpontegyeztetés lezárult, a LAN party napja: <strong>december 28.</strong> A jelölések már csak megtekinthetők.</p>
   <section class="card">
     <div id="months" class="months"></div>
     <div class="legend">
@@ -448,7 +519,14 @@
   </section>
   </div>
 
-  <div id="panel-jatekok" role="tabpanel" aria-labelledby="tab-jatekok" hidden>
+  <div id="panel-jatekok" role="tabpanel" aria-labelledby="tab-jatekok">
+  <div class="hero">
+    <h2 class="hero-title">
+      <span class="hero-main"><span>LAN PARTY –</span> <span>DECEMBER 28!</span></span>
+      <span class="hero-ghost g1" aria-hidden="true"><span>LAN PARTY –</span> <span>DECEMBER 28!</span></span>
+      <span class="hero-ghost g2" aria-hidden="true"><span>LAN PARTY –</span> <span>DECEMBER 28!</span></span>
+    </h2>
+  </div>
   <section class="card">
     <h2>Játék javaslása</h2>
     <form id="game-form" class="who">
@@ -497,11 +575,17 @@ const MONTH_NAMES = ['január', 'február', 'március', 'április', 'május', 'j
 const MONTH_SHORT = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
 const WEEKDAYS = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'];
 const WEEKDAYS_LONG = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'];
+// A LAN party napja. Az időpontegyeztetés lezárult, a naptár ezért csak megtekinthető
+// (CALENDAR_ARCHIVED = false mellett újra lehetne jelölni).
+const PARTY_DAY = '2026-12-28';
+const CALENDAR_ARCHIVED = true;
+
 const TAGS = {
   '2026-12-06': 'Mikulás',
   '2026-12-24': 'Szenteste',
   '2026-12-25': 'Karácsony',
   '2026-12-26': 'Karácsony',
+  [PARTY_DAY]: 'LAN party',
   '2026-12-31': 'Szilveszter',
   '2027-01-01': 'Újév',
 };
@@ -548,7 +632,7 @@ let store = null;
 let games = {};       // kulcs -> { name, by, byName, added, votes: { személykulcs: 'Név' } }
 let voterNames = new Map(); // azok neve, akik csak játékra szavaztak, a naptárban még nem jelöltek
 let gamesError = '';
-let tab = 'naptar';   // 'naptar' vagy 'jatekok'
+let tab = 'jatekok';  // 'jatekok' vagy 'naptar' (ez utóbbi az Archív fül)
 
 // A névből adatbázis-kulcs lesz: kisbetűs, a Firebase-ben tiltott jelek nélkül.
 const keyOf = (name) => name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '_');
@@ -591,6 +675,7 @@ const nameInput = $('name');
 const cells = new Map(); // dátum -> { button, dots }
 
 function buildCalendar() {
+  $('months').classList.toggle('archived', CALENDAR_ARCHIVED);
   for (const { y, m } of MONTHS) {
     const month = el('div', 'month');
     month.append(el('h2', '', `${y}. ${MONTH_NAMES[m]}`));
@@ -608,6 +693,7 @@ function buildCalendar() {
       button.disabled = day.past;
       if (day.wd >= 5) button.classList.add('weekend');
       if (day.key === TODAY) button.classList.add('today');
+      if (day.key === PARTY_DAY) button.classList.add('party');
       const top = el('span', 'top');
       top.append(el('span', 'num', String(day.d)));
       if (TAGS[day.key]) top.append(el('span', 'tag', TAGS[day.key]));
@@ -734,11 +820,13 @@ function render() {
     option.value = nameOf(key);
     return option;
   }));
-  $('clear').hidden = !(tab === 'naptar' && me && people[me]);
+  $('clear').hidden = !(tab === 'naptar' && !CALENDAR_ARCHIVED && me && people[me]);
   if (tab === 'jatekok') {
     $('hint').textContent = me
       ? 'Szavazz a ▲ gombbal – akárhány játékra szavazhatsz, újabb kattintás visszavonja. Ha hiányzik valami, javasold.'
       : 'Írd be a neved, aztán szavazz a játékokra, vagy javasolj újat.';
+  } else if (CALENDAR_ARCHIVED) {
+    $('hint').textContent = 'Az időpontegyeztetés lezárult: a LAN party december 28-án lesz. Ez a fül már csak megtekinthető.';
   } else {
     $('hint').textContent = me
       ? 'Kattints azokra a napokra, amikor fixen nem érsz rá (egérrel húzva több napot is kijelölhetsz). Újabb kattintás visszavonja.'
@@ -924,6 +1012,7 @@ function setDay(date, on) {
 }
 
 function dayFromEvent(event) {
+  if (CALENDAR_ARCHIVED) return null; // archív naptárban nincs jelölés
   const button = event.target.closest && event.target.closest('.day');
   return button && !button.disabled ? button.dataset.date : null;
 }
@@ -1012,10 +1101,12 @@ $('games').addEventListener('click', (event) => {
 });
 
 // ---------- fülek ----------
-// Az aktív fül a címsor #-részében él, így a játékszavazás közvetlenül linkelhető (…#jatekok).
-const TABS = ['naptar', 'jatekok'];
+// Az aktív fül a címsor #-részében él. Alapból a Játékok fül nyílik meg; az archív naptár
+// a …#archiv címen érhető el (a régi …#naptar linkek is ide visznek).
+const TABS = ['jatekok', 'naptar'];
+const HASH_OF = { jatekok: 'jatekok', naptar: 'archiv' };
 function applyTab() {
-  tab = location.hash === '#jatekok' ? 'jatekok' : 'naptar';
+  tab = location.hash === '#archiv' || location.hash === '#naptar' ? 'naptar' : 'jatekok';
   for (const name of TABS) {
     const on = name === tab;
     $(`tab-${name}`).setAttribute('aria-selected', String(on));
@@ -1026,7 +1117,7 @@ function applyTab() {
 }
 function selectTab(name) {
   if (name === tab) return;
-  location.hash = name;
+  location.hash = HASH_OF[name];
 }
 for (const name of TABS) {
   $(`tab-${name}`).addEventListener('click', () => selectTab(name));

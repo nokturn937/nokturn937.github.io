@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Könyvakciók</title>
+<link rel="alternate" type="application/rss+xml" title="Könyvakciók" href="https://nokturn937.github.io/feed.xml">
 <style>
   :root {
     --bg: #f6f4ef;
@@ -16,6 +17,7 @@
     --on-accent: #ffffff;
     --warn: #8a5a00;
     --warn-bg: #fff4d6;
+    --live: #2f9e5a;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -28,6 +30,7 @@
       --on-accent: #161514;
       --warn: #ffd27a;
       --warn-bg: #3a2f14;
+      --live: #5fd08a;
     }
   }
   :root[data-theme="dark"] {
@@ -40,6 +43,7 @@
     --on-accent: #161514;
     --warn: #ffd27a;
     --warn-bg: #3a2f14;
+    --live: #5fd08a;
   }
   * { box-sizing: border-box; }
   body {
@@ -79,6 +83,17 @@
   li a[data-state="ended"]:hover, li a[data-state="ended"]:focus-visible { opacity: .85; }
   li a[data-state="ended"] .pct { text-decoration: line-through; }
   li a[data-state="ended"] .countdown { background: none; border: 1px solid var(--border); color: var(--muted); padding: 2px 9px; }
+  /* Futó akciók: „Most futó akciók” cím élő jelzéssel és darabszámmal, akcentcsík a sorok bal szélén, teli kedvezménycímke */
+  .active-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
+  .active-count { font-size: 13px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+  .live-dot { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--live); }
+  .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--live); animation: live 1.8s ease-out infinite; }
+  @keyframes live { from { transform: scale(1); opacity: .6; } to { transform: scale(2.8); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .live-dot::after { animation: none; } }
+  #active li a { position: relative; padding-left: 20px; }
+  #active li a::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 4px; background: var(--accent); }
+  #active li a:hover, #active li a:focus-visible { background: linear-gradient(90deg, var(--accent-soft), transparent 75%); }
+  #active .pct { font-size: 19px; padding: 2px 10px; border-radius: 8px; background: var(--accent); color: var(--on-accent); }
   .empty { color: var(--muted); margin: 0; padding: 20px 4px; border-bottom: 1px solid var(--border); }
   .archive { margin-top: 28px; }
   .archive > summary {
@@ -104,6 +119,41 @@
     font-size: 12px; text-decoration: none; font-variant-numeric: tabular-nums;
   }
   .version:hover, .version:focus-visible { color: var(--accent); opacity: 1; }
+  .version + .rss { margin-left: 12px; }
+  .footer-links { text-align: center; }
+  /* RSS ikon (a leírás végén és a láblécben, mindkettő a feed.xml-re mutat) */
+  .rss-icon { width: 1em; height: 1em; vertical-align: -0.14em; }
+  .rss-icon rect { fill: var(--accent); }
+  .rss-icon .fg { fill: var(--on-accent); }
+  .rss-icon .arc { fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; }
+  .lead-rss { display: inline-block; margin-left: 4px; line-height: 1; border-radius: 4px; transition: opacity .12s ease; }
+  .lead-rss .rss-icon { width: 17px; height: 17px; vertical-align: -3px; }
+  .lead-rss:hover { opacity: .8; }
+  .version.rss .rss-icon { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+  /* Az oldal újdonságai (friss fejlesztések, nem akciók) */
+  .news { margin: -16px 0 32px; padding: 12px 16px 13px; border: 1px solid var(--border); border-radius: 12px; font-size: 14.5px; }
+  .news h2 {
+    margin: 0 0 6px; color: var(--accent); font-size: 12px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase;
+  }
+  .news ul { border-top: 0; display: grid; gap: 6px; }
+  .news li { display: flex; gap: 12px; align-items: baseline; }
+  .news li[hidden] { display: none; }
+  .news time { flex: none; min-width: 7.4em; white-space: nowrap; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .news li a {
+    display: inline; padding: 0; border: 0; color: var(--accent);
+    text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere;
+  }
+  .news-more {
+    margin: 8px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 650;
+  }
+  .news-more::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
+  .news-more[aria-expanded="true"]::after { transform: rotate(-135deg); margin-bottom: -1px; }
+  .news-more:hover { text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 480px) {
+    .news li { flex-direction: column; gap: 0; }
+  }
   /* Üzenőfal */
   .wall { margin-top: 56px; }
   .wall h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
@@ -148,15 +198,38 @@
 <body>
 <main>
   <h1>Könyvakciók</h1>
-  <p class="lead">Online könyvakciók egy helyen, a kedvezmények mértékével.</p>
+  <p class="lead">Online könyvakciók egy helyen, a kedvezmények mértékével.<a class="lead-rss" href="feed.xml" title="RSS-hírcsatorna: értesítés az új akciókról" aria-label="RSS-hírcsatorna"><svg class="rss-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="3.5"/><circle class="fg" cx="4.6" cy="11.4" r="1.6"/><path class="arc" d="M3.5 7.2a5.3 5.3 0 0 1 5.3 5.3M3.5 3.5a9 9 0 0 1 9 9"/></svg></a></p>
+
+  <!-- Újdonságok: az oldal fejlesztései az elmúlt egy évből (új akció ide nem kell). Új tétel a lista elejére, dátummal (<time datetime="ÉÉÉÉ-HH-NN">).
+       A szkript dátum szerint rendez, az egy évnél régebbieket elrejti; egyszerre 2 látszik, a többi a „Továbbiak” gombbal nyílik le. -->
+  <aside id="news" class="news" aria-labelledby="news-title">
+    <h2 id="news-title">Újdonságok</h2>
+    <ul id="news-list">
+      <li><time datetime="2026-12-21">2026. dec. 21.</time><span><b>Kiemelt futó akciók:</b> a lista tetején élő jelzés mutatja, hány akció fut éppen, és a futó akciók színes csíkot kapnak.</span></li>
+      <li><time datetime="2026-12-21">2026. dec. 21.</time><span><b>RSS-hírcsatorna:</b> az új akciók RSS-olvasóban is követhetők. A cím: <a href="feed.xml">nokturn937.github.io/feed.xml</a></span></li>
+      <li><time datetime="2026-10-27">2026. okt. 27.</time><span><b>Órára pontos visszaszámlálás:</b> ha a webshop az akció végének időpontját is megadja (pl. 22:00), a visszaszámlálás addig tart, nem az utolsó nap végéig.</span></li>
+      <li><time datetime="2026-10-21">2026. okt. 21.</time><span><b>Kiadószűrő:</b> a több kiadó közös akcióiban a könyvek kiadó szerint is szűrhetők.</span></li>
+      <li><time datetime="2026-10-12">2026. okt. 12.</time><span><b>Lejárat szerinti sorrend:</b> a főoldalon elöl az az akció áll, amelyik leghamarabb véget ér.</span></li>
+      <li><time datetime="2026-10-09">2026. okt. 9.</time><span><b>Kategóriaszűrő:</b> a könyvek kategória szerint is szűrhetők, és a kereső a kategórianevekre is talál.</span></li>
+      <li><time datetime="2026-10-06">2026. okt. 6.</time><span><b>Hangoskönyvek nélkül:</b> ahol könyvek és hangoskönyvek is vannak, egy kapcsolóval kiszűrhetők a hangoskönyvek.</span></li>
+      <li><time datetime="2026-10-06">2026. okt. 6.</time><span><b>„Felülvizsgálandó” jelzés:</b> ha a webshop nem adja meg az akció végét, egy jelzés figyelmeztet, hogy az akció azóta véget érhetett.</span></li>
+      <li><time datetime="2026-10-06">2026. okt. 6.</time><span><b>Mobilos szűrősor:</b> mobilon a kedvezménygombok egy vízszintesen görgethető sorban vannak, így több hely marad a könyveknek.</span></li>
+      <li><time datetime="2026-10-04">2026. okt. 4.</time><span><b>Keresés a moly.hu-n:</b> minden könyv alatt egy link a könyv címével és szerzőjével nyitja meg a moly.hu keresőjét.</span></li>
+      <li><time datetime="2026-10-04">2026. okt. 4.</time><span><b>Gyorsabb betöltés:</b> a nagy akciós listák görgetés közben, fokozatosan töltődnek be.</span></li>
+      <li><time datetime="2026-10-04">2026. okt. 4.</time><span><b>Elindult az oldal:</b> online könyvakciók egy helyen, könyvenként borítóval, árral és kedvezménnyel, szűréssel, kereséssel és rendezéssel, visszaszámlálással, archívummal, világos és sötét móddal.</span></li>
+    </ul>
+    <button id="news-more" class="news-more" type="button" aria-controls="news-list" aria-expanded="false" hidden>Továbbiak</button>
+  </aside>
 
   <!-- Új akció: másold le az alábbi <li> blokkot ebbe a listába, és írd át a linket, a nevet és az adatokat.
        A futó akciókat az oldal lejárat szerint rendezi (a leghamarabb lejáró elöl), a lejártakat áthelyezi az Archívumba.
+       A data-added a megjelenés időpontja, ebből készül az RSS-hírcsatorna (feed.xml).
        Ha a webshop nem ad meg határidőt: data-end helyett data-review (a felülvizsgálat napja), .countdown helyett .review;
        ilyenkor nincs visszaszámlálás és archiválás, a megadott naptól „Felülvizsgálandó” címke jelenik meg. -->
+  <h2 id="active-title" class="active-title"><span class="live-dot" id="live-dot" aria-hidden="true"></span>Most futó akciók <span class="active-count" id="active-count"></span></h2>
   <ul id="active">
     <li>
-      <a href="vagj-bele/" data-start="2026-10-01T00:00:00+02:00" data-end="2026-10-16T00:00:00+02:00">
+      <a href="vagj-bele/" data-added="2026-10-04T16:43:21+02:00" data-start="2026-10-01T00:00:00+02:00" data-end="2026-10-16T00:00:00+02:00">
         <div>
           <div class="name"><span class="shop">Bookline.hu –</span> Vágj bele!</div>
           <div class="meta">Barkácsolás, kert, kézművesség · 106 könyv · <span class="nowrap">2026. október 1–15.</span></div>
@@ -168,7 +241,7 @@
       </a>
     </li>
     <li>
-      <a href="kozeppontban-az-onismeret/" data-end="2026-10-19T00:00:00+02:00">
+      <a href="kozeppontban-az-onismeret/" data-added="2026-10-13T21:33:03+02:00" data-end="2026-10-19T00:00:00+02:00">
         <div>
           <div class="name"><span class="shop">Hvgkonyvek.hu –</span> Középpontban az önismeret</div>
           <div class="meta">Pszichológia, önismeret, lélek és test · 60 könyv · <span class="nowrap">2026. október 18-ig</span></div>
@@ -180,7 +253,7 @@
       </a>
     </li>
     <li>
-      <a href="48-oras-villamakcio-oktober/" data-end="2026-10-29T22:00:00+01:00">
+      <a href="48-oras-villamakcio-oktober/" data-added="2026-10-28T18:25:55+01:00" data-end="2026-10-29T22:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Hvgkonyvek.hu –</span> 48 órás villámakció</div>
           <div class="meta">Életmód, gyerekkönyvek, életrajz, pszichológia, üzlet · 149 könyv · <span class="nowrap">2026. október 29., 22:00-ig</span></div>
@@ -192,7 +265,7 @@
       </a>
     </li>
     <li>
-      <a href="levelhullas/" data-start="2026-10-01T00:00:00+02:00" data-end="2026-11-01T00:00:00+01:00">
+      <a href="levelhullas/" data-added="2026-10-04T22:49:27+02:00" data-start="2026-10-01T00:00:00+02:00" data-end="2026-11-01T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Libri.hu –</span> Levélhullás, áreső, könyvhegyek</div>
           <div class="meta">Szépirodalom, szórakoztató irodalom, ifjúsági · 950 könyv · <span class="nowrap">2026. október 1–31.</span></div>
@@ -204,7 +277,7 @@
       </a>
     </li>
     <li>
-      <a href="avarillat-konyvillat/" data-start="2026-10-01T00:00:00+02:00" data-end="2026-11-01T00:00:00+01:00">
+      <a href="avarillat-konyvillat/" data-added="2026-10-09T22:16:24+02:00" data-start="2026-10-01T00:00:00+02:00" data-end="2026-11-01T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Bookline.hu –</span> Avarillat kint, könyvillat bent</div>
           <div class="meta">Szépirodalom, romantika, krimi, ifjúsági, ismeretterjesztő · 1108 könyv · <span class="nowrap">2026. október 1–31.</span></div>
@@ -216,7 +289,7 @@
       </a>
     </li>
     <li>
-      <a href="osszefogtunk/" data-start="2026-10-20T00:00:00+02:00" data-end="2026-11-04T00:00:00+01:00">
+      <a href="osszefogtunk/" data-added="2026-10-21T09:45:34+02:00" data-start="2026-10-20T00:00:00+02:00" data-end="2026-11-04T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Book24.hu –</span> Összefogtunk a nagyobb kedvezményekért!</div>
           <div class="meta">Szórakoztató irodalom, gyerekkönyvek, szépirodalom, ifjúsági · 939 könyv · <span class="nowrap">2026. október 20. – november 3.</span></div>
@@ -228,7 +301,7 @@
       </a>
     </li>
     <li>
-      <a href="oszi-bekuckozas/" data-end="2026-11-08T00:00:00+01:00">
+      <a href="oszi-bekuckozas/" data-added="2026-10-06T10:09:16+02:00" data-end="2026-11-08T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Kossuth.hu –</span> Őszi bekuckózás</div>
           <div class="meta">Romance, fantasy, thriller, hangoskönyvek · 1396 könyv, 260 hangoskönyv · <span class="nowrap">legkésőbb 2026. november 7-ig</span></div>
@@ -240,7 +313,7 @@
       </a>
     </li>
     <li>
-      <a href="hvg-karacsony-2026/" data-start="2026-12-01T00:00:00+01:00" data-end="2026-12-21T00:00:00+01:00">
+      <a href="hvg-karacsony-2026/" data-added="2026-12-03T00:08:47+01:00" data-start="2026-12-01T00:00:00+01:00" data-end="2026-12-21T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Hvgkonyvek.hu –</span> Karácsony 2026</div>
           <div class="meta">Pszichológia, gyerekkönyvek, életmód, üzlet, életrajz · 161 könyv · <span class="nowrap">2026. december 1–20.</span></div>
@@ -252,7 +325,7 @@
       </a>
     </li>
     <li>
-      <a href="karacsonyi-konyvvadaszat/" data-end="2026-12-27T00:00:00+01:00">
+      <a href="karacsonyi-konyvvadaszat/" data-added="2026-12-08T15:57:30+01:00" data-end="2026-12-27T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Alexandrakiado.hu –</span> Karácsonyi Könyvvadászat</div>
           <div class="meta">Regények, gyerek- és ifjúsági könyvek, gasztronómia, irodalom, életmód · 703 könyv · <span class="nowrap">2026. december 26-ig</span></div>
@@ -264,7 +337,7 @@
       </a>
     </li>
     <li>
-      <a href="kossuth-karacsonyi-konyvvasar/" data-end="2026-12-29T00:00:00+01:00">
+      <a href="kossuth-karacsonyi-konyvvasar/" data-added="2026-12-21T17:13:31+01:00" data-end="2026-12-29T00:00:00+01:00">
         <div>
           <div class="name"><span class="shop">Kossuth.hu –</span> Karácsonyi könyvvásár</div>
           <div class="meta">Romantikus, romantasy, krimi, angol nyelvű könyvek, hangoskönyvek · 1018 könyv, 245 hangoskönyv · <span class="nowrap">2026. december 28-ig</span></div>
@@ -300,7 +373,7 @@
 
   <footer>
     Az árak a lekérés napján érvényesek, azóta változhattak. A visszaszámlálás az akció végéig (magyar idő szerint; ha a webshop nem ad meg időpontot, az utolsó nap végéig) tart.
-    <br><a class="version" href="valtozasok/" title="Változások">v0.035</a>
+    <div class="footer-links"><a class="version" href="valtozasok/" title="Változások">v0.04</a><a class="version rss" href="feed.xml" title="RSS-hírcsatorna: értesítés az új akciókról"><svg class="rss-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="3.5"/><circle class="fg" cx="4.6" cy="11.4" r="1.6"/><path class="arc" d="M3.5 7.2a5.3 5.3 0 0 1 5.3 5.3M3.5 3.5a9 9 0 0 1 9 9"/></svg>RSS</a></div>
   </footer>
 </main>
 <script>
@@ -366,6 +439,9 @@
     live.forEach(function (x) { active.appendChild(x.li); });
     old.forEach(function (x) { archiveList.appendChild(x.li); });
     noActive.hidden = live.length > 0;
+    // „Most futó akciók” cím: darabszám és élő jelzés, csak ha van futó akció
+    document.getElementById('active-count').textContent = live.length;
+    document.getElementById('active-count').hidden = document.getElementById('live-dot').hidden = !live.length;
     archive.hidden = old.length === 0;
     document.getElementById('archive-count').textContent = old.length;
   }
@@ -389,6 +465,32 @@
   }
   tick();
   setInterval(tick, 1000);
+})();
+</script>
+<script>
+// Újdonságok: dátum szerint rendez (legújabb elöl), az egy évnél régebbi tételeket elrejti, egyszerre 2 látszik,
+// a többit a „Továbbiak” gomb nyitja le. Szkript nélkül minden tétel látszik.
+(function () {
+  var list = document.getElementById('news-list');
+  var more = document.getElementById('news-more');
+  if (!list || !more) return;
+  var SHOWN = 2, since = Date.now() - 365 * 864e5;
+  var items = Array.prototype.map.call(list.children, function (li) {
+    return { li: li, t: Date.parse(li.querySelector('time').getAttribute('datetime')) };
+  }).sort(function (a, b) { return b.t - a.t; });
+  items.forEach(function (x) { list.appendChild(x.li); x.li.hidden = !(x.t >= since); });
+  var fresh = items.filter(function (x) { return x.t >= since; }).map(function (x) { return x.li; });
+  document.getElementById('news').hidden = !fresh.length;
+  var extra = fresh.slice(SHOWN);
+  if (!extra.length) return;
+  function set(open) {
+    extra.forEach(function (li) { li.hidden = !open; });
+    more.setAttribute('aria-expanded', String(open));
+    more.textContent = open ? 'Kevesebb' : 'Továbbiak (' + extra.length + ')';
+  }
+  set(false);
+  more.hidden = false;
+  more.addEventListener('click', function () { set(more.getAttribute('aria-expanded') !== 'true'); });
 })();
 </script>
 <script>

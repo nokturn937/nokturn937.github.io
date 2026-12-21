@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Könyvakciók</title>
+  <link>https://nokturn937.github.io/</link>
+  <atom:link href="https://nokturn937.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Online könyvakciók egy helyen, a kedvezmények mértékével.</description>
+  <language>hu</language>
+  <lastBuildDate>Mon, 21 Dec 2026 17:13:31 +0100</lastBuildDate>
+  <item>
+    <title>Kossuth.hu – Karácsonyi könyvvásár</title>
+    <link>https://nokturn937.github.io/kossuth-karacsonyi-konyvvasar/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/kossuth-karacsonyi-konyvvasar/</guid>
+    <pubDate>Mon, 21 Dec 2026 17:13:31 +0100</pubDate>
+    <category>Kossuth.hu</category>
+    <description>20–83% kedvezmény · Romantikus, romantasy, krimi, angol nyelvű könyvek, hangoskönyvek · 1018 könyv, 245 hangoskönyv · 2026. december 28-ig</description>
+  </item>
+  <item>
+    <title>Alexandrakiado.hu – Karácsonyi Könyvvadászat</title>
+    <link>https://nokturn937.github.io/karacsonyi-konyvvadaszat/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/karacsonyi-konyvvadaszat/</guid>
+    <pubDate>Tue, 08 Dec 2026 15:57:30 +0100</pubDate>
+    <category>Alexandrakiado.hu</category>
+    <description>50% kedvezmény · Regények, gyerek- és ifjúsági könyvek, gasztronómia, irodalom, életmód · 703 könyv · 2026. december 26-ig</description>
+  </item>
+  <item>
+    <title>Hvgkonyvek.hu – Karácsony 2026</title>
+    <link>https://nokturn937.github.io/hvg-karacsony-2026/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/hvg-karacsony-2026/</guid>
+    <pubDate>Thu, 03 Dec 2026 00:08:47 +0100</pubDate>
+    <category>Hvgkonyvek.hu</category>
+    <description>10–60% kedvezmény · Pszichológia, gyerekkönyvek, életmód, üzlet, életrajz · 161 könyv · 2026. december 1–20.</description>
+  </item>
+  <item>
+    <title>Hvgkonyvek.hu – 48 órás villámakció</title>
+    <link>https://nokturn937.github.io/48-oras-villamakcio-oktober/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/48-oras-villamakcio-oktober/</guid>
+    <pubDate>Wed, 28 Oct 2026 18:25:55 +0100</pubDate>
+    <category>Hvgkonyvek.hu</category>
+    <description>60–80% kedvezmény · Életmód, gyerekkönyvek, életrajz, pszichológia, üzlet · 149 könyv · 2026. október 29., 22:00-ig</description>
+  </item>
+  <item>
+    <title>Book24.hu – Összefogtunk a nagyobb kedvezményekért!</title>
+    <link>https://nokturn937.github.io/osszefogtunk/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/osszefogtunk/</guid>
+    <pubDate>Wed, 21 Oct 2026 09:45:34 +0200</pubDate>
+    <category>Book24.hu</category>
+    <description>10–70% kedvezmény · Szórakoztató irodalom, gyerekkönyvek, szépirodalom, ifjúsági · 939 könyv · 2026. október 20. – november 3.</description>
+  </item>
+  <item>
+    <title>Hvgkonyvek.hu – Középpontban az önismeret</title>
+    <link>https://nokturn937.github.io/kozeppontban-az-onismeret/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/kozeppontban-az-onismeret/</guid>
+    <pubDate>Tue, 13 Oct 2026 21:33:03 +0200</pubDate>
+    <category>Hvgkonyvek.hu</category>
+    <description>40–60% kedvezmény · Pszichológia, önismeret, lélek és test · 60 könyv · 2026. október 18-ig</description>
+  </item>
+  <item>
+    <title>Bookline.hu – Avarillat kint, könyvillat bent</title>
+    <link>https://nokturn937.github.io/avarillat-konyvillat/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/avarillat-konyvillat/</guid>
+    <pubDate>Fri, 09 Oct 2026 22:16:24 +0200</pubDate>
+    <category>Bookline.hu</category>
+    <description>30–70% kedvezmény · Szépirodalom, romantika, krimi, ifjúsági, ismeretterjesztő · 1108 könyv · 2026. október 1–31.</description>
+  </item>
+  <item>
+    <title>Kossuth.hu – Őszi bekuckózás</title>
+    <link>https://nokturn937.github.io/oszi-bekuckozas/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/oszi-bekuckozas/</guid>
+    <pubDate>Tue, 06 Oct 2026 10:09:16 +0200</pubDate>
+    <category>Kossuth.hu</category>
+    <description>10–83% kedvezmény · Romance, fantasy, thriller, hangoskönyvek · 1396 könyv, 260 hangoskönyv · legkésőbb 2026. november 7-ig</description>
+  </item>
+  <item>
+    <title>Libri.hu – Levélhullás, áreső, könyvhegyek</title>
+    <link>https://nokturn937.github.io/levelhullas/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/levelhullas/</guid>
+    <pubDate>Sun, 04 Oct 2026 22:49:27 +0200</pubDate>
+    <category>Libri.hu</category>
+    <description>30–70% kedvezmény · Szépirodalom, szórakoztató irodalom, ifjúsági · 950 könyv · 2026. október 1–31.</description>
+  </item>
+  <item>
+    <title>Bookline.hu – Vágj bele!</title>
+    <link>https://nokturn937.github.io/vagj-bele/</link>
+    <guid isPermaLink="true">https://nokturn937.github.io/vagj-bele/</guid>
+    <pubDate>Sun, 04 Oct 2026 16:43:21 +0200</pubDate>
+    <category>Bookline.hu</category>
+    <description>20–80% kedvezmény · Barkácsolás, kert, kézművesség · 106 könyv · 2026. október 1–15.</description>
+  </item>
+</channel>
+</rss>

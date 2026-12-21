@@ -173,6 +173,10 @@
     background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 650;
   }
   .wall-actions button:disabled { opacity: .5; cursor: default; }
+  .wall-status { margin: 0; font-size: 14px; color: var(--muted); }
+  .wall-status[data-kind="error"] { color: var(--accent); font-weight: 600; }
+  .wall-note { margin: 0; font-size: 12.5px; color: var(--muted); opacity: .85; }
+  .msg-empty { padding: 16px 4px; color: var(--muted); border-bottom: 1px solid var(--border); }
   .msg { display: flex; gap: 12px; padding: 16px 4px; border-bottom: 1px solid var(--border); }
   .msg-avatar {
     flex: none; width: 34px; height: 34px; border-radius: 50%;
@@ -201,10 +205,11 @@
   <p class="lead">Online könyvakciók egy helyen, a kedvezmények mértékével.<a class="lead-rss" href="feed.xml" title="RSS-hírcsatorna: értesítés az új akciókról" aria-label="RSS-hírcsatorna"><svg class="rss-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="3.5"/><circle class="fg" cx="4.6" cy="11.4" r="1.6"/><path class="arc" d="M3.5 7.2a5.3 5.3 0 0 1 5.3 5.3M3.5 3.5a9 9 0 0 1 9 9"/></svg></a></p>
 
   <!-- Újdonságok: az oldal fejlesztései az elmúlt egy évből (új akció ide nem kell). Új tétel a lista elejére, dátummal (<time datetime="ÉÉÉÉ-HH-NN">).
-       A szkript dátum szerint rendez, az egy évnél régebbieket elrejti; egyszerre 2 látszik, a többi a „Továbbiak” gombbal nyílik le. -->
+       A szkript dátum szerint rendez, az egy évnél régebbieket elrejti; egyszerre 3 látszik, a többi a „Továbbiak” gombbal nyílik le. -->
   <aside id="news" class="news" aria-labelledby="news-title">
     <h2 id="news-title">Újdonságok</h2>
     <ul id="news-list">
+      <li><time datetime="2026-12-21">2026. dec. 21.</time><span><b>Üzenőfal:</b> regisztráció nélkül lehet üzenni, például egy hiányzó akciót jelezni.</span></li>
       <li><time datetime="2026-12-21">2026. dec. 21.</time><span><b>Kiemelt futó akciók:</b> a lista tetején élő jelzés mutatja, hány akció fut éppen, és a futó akciók színes csíkot kapnak.</span></li>
       <li><time datetime="2026-12-21">2026. dec. 21.</time><span><b>RSS-hírcsatorna:</b> az új akciók RSS-olvasóban is követhetők. A cím: <a href="feed.xml">nokturn937.github.io/feed.xml</a></span></li>
       <li><time datetime="2026-10-27">2026. okt. 27.</time><span><b>Órára pontos visszaszámlálás:</b> ha a webshop az akció végének időpontját is megadja (pl. 22:00), a visszaszámlálás addig tart, nem az utolsó nap végéig.</span></li>
@@ -364,8 +369,10 @@
       <textarea id="wall-text" name="text" placeholder="Üzenet – pl. egy hiányzó akció: webshop, akció neve, link" maxlength="500" rows="3" required></textarea>
       <div class="wall-actions">
         <span id="wall-count" class="wall-count">0 / 500</span>
-        <button type="submit">Küldés</button>
+        <button id="wall-send" type="submit">Küldés</button>
       </div>
+      <p id="wall-status" class="wall-status" role="status" hidden></p>
+      <p class="wall-note">Az üzenetek a Google Firebase szolgáltatásában, EU-s szerveren tárolódnak. A néven, az üzeneten és a beküldés idején kívül semmi nem kerül mentésre.</p>
     </form>
     <ul id="wall-list"></ul>
     <button id="wall-more" class="wall-more" type="button" hidden>Korábbi üzenetek</button>
@@ -468,13 +475,13 @@
 })();
 </script>
 <script>
-// Újdonságok: dátum szerint rendez (legújabb elöl), az egy évnél régebbi tételeket elrejti, egyszerre 2 látszik,
+// Újdonságok: dátum szerint rendez (legújabb elöl), az egy évnél régebbi tételeket elrejti, egyszerre 3 látszik,
 // a többit a „Továbbiak” gomb nyitja le. Szkript nélkül minden tétel látszik.
 (function () {
   var list = document.getElementById('news-list');
   var more = document.getElementById('news-more');
   if (!list || !more) return;
-  var SHOWN = 2, since = Date.now() - 365 * 864e5;
+  var SHOWN = 3, since = Date.now() - 365 * 864e5;
   var items = Array.prototype.map.call(list.children, function (li) {
     return { li: li, t: Date.parse(li.querySelector('time').getAttribute('datetime')) };
   }).sort(function (a, b) { return b.t - a.t; });
@@ -494,28 +501,25 @@
 })();
 </script>
 <script>
-// Üzenőfal: név + üzenet, legújabb elöl, 10-esével. A tároló még nincs bekötve: helyi előnézetben mintaadatokkal fut,
-// élesben (tároló nélkül) a szakasz rejtve marad.
+// Üzenőfal: név + üzenet, legújabb elöl, 10-esével. Tároló: Firebase Realtime Database (külön projekt), SDK nélkül, a REST API-val.
+// Az üzenetek csak akkor töltődnek be, amikor a szakasz a képernyő közelébe ér, így aki nem görget le, annak a böngészője nem szól a Firebase-nek.
+// A szabályok (Firebase-konzol → Realtime Database → Rules): az „uzenofal” ág olvasható, csak új üzenet írható
+// (name ≤ 40, text ≤ 500 karakter, t = szerveridő, más mező nincs). Törölni/moderálni a konzolban lehet.
 (function () {
-  var demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  if (!demo) return;
-  var PAGE = 10;
+  var DB = 'https://konyves-971bf-default-rtdb.europe-west1.firebasedatabase.app';
+  var PAGE = 10, LIMIT = 300, COOLDOWN = 15000;
   var wall = document.getElementById('wall');
   var form = document.getElementById('wall-form');
   var nameIn = document.getElementById('wall-name');
   var textIn = document.getElementById('wall-text');
   var count = document.getElementById('wall-count');
+  var send = document.getElementById('wall-send');
+  var status = document.getElementById('wall-status');
   var list = document.getElementById('wall-list');
   var more = document.getElementById('wall-more');
-  var shown = PAGE;
-  var day = 86400000, now = Date.now();
-  var msgs = [
-    { name: 'Kata', text: 'A Book24-es listában a kiadóválasztó nagyon jó ötlet, végre megtaláltam a Park könyveit egy helyen!', t: now - 25 * 60000 },
-    { name: 'bogyó', text: 'Lesz Libri-akció novemberben is?', t: now - 3 * 3600000 },
-    { name: 'Gábor', text: 'Köszi az oldalt.\nA moly-linkek sokat segítenek.', t: now - day - 2 * 3600000 },
-    { name: 'Olvasómókus', text: 'A 48 órás HVG-akcióról itt értesültem, 4 könyvet vettem 70%-kal :)', t: now - 4 * day },
-    { name: 'Anna', text: 'Mobilon is jól használható, a szűrősor tetszik.', t: now - 9 * day }
-  ];
+  if (!wall || !window.fetch) return;
+  var shown = PAGE, msgs = [], busy = false;
+  var day = 86400000;
   var months = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
   var pad = function (n) { return String(n).padStart(2, '0'); };
   function when(t) {
@@ -532,9 +536,12 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  function note(text) { list.textContent = ''; list.appendChild(el('li', 'msg-empty', text)); more.hidden = true; }
+  function say(text, kind) { status.textContent = text; status.dataset.kind = kind || ''; status.hidden = !text; }
   function render() {
+    if (!msgs.length) return note('Még nincs üzenet. Az első lehet a tiéd!');
     list.textContent = '';
-    msgs.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, shown).forEach(function (m) {
+    msgs.slice(0, shown).forEach(function (m) {
       var li = el('li', 'msg');
       li.appendChild(el('span', 'msg-avatar', m.name.trim().charAt(0).toUpperCase()));
       var body = el('div', 'msg-body');
@@ -550,19 +557,43 @@
     });
     more.hidden = msgs.length <= shown;
   }
+  function load() {
+    return fetch(DB + '/uzenofal.json?orderBy=%22t%22&limitToLast=' + LIMIT, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        msgs = Object.keys(data || {}).map(function (k) { return data[k]; }).filter(function (m) {
+          return m && typeof m.name === 'string' && typeof m.text === 'string' && typeof m.t === 'number';
+        }).sort(function (a, b) { return b.t - a.t; });
+        render();
+      })
+      .catch(function () { note('Az üzenetek most nem tölthetők be. Később érdemes újra megnézni.'); });
+  }
   textIn.addEventListener('input', function () { count.textContent = textIn.value.length + ' / 500'; });
   more.addEventListener('click', function () { shown += PAGE; render(); });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = nameIn.value.trim(), text = textIn.value.trim();
-    if (!name || !text) return;
-    msgs.push({ name: name, text: text, t: Date.now() });
-    textIn.value = '';
-    count.textContent = '0 / 500';
-    render();
+    if (busy || !name || !text) return;
+    busy = true; send.disabled = true; say('Küldés…');
+    // Content-Type nélkül „egyszerű” kérés, így nincs CORS-előkérés; a Firebase JSON-ként értelmezi
+    fetch(DB + '/uzenofal.json', { method: 'POST', body: JSON.stringify({ name: name.slice(0, 40), text: text.slice(0, 500), t: { '.sv': 'timestamp' } }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); })
+      .then(function () {
+        textIn.value = ''; count.textContent = '0 / 500';
+        say('Elküldve, az üzenet megjelent a falon.');
+        shown = PAGE;
+        return load().then(function () { setTimeout(function () { busy = false; send.disabled = false; }, COOLDOWN); });
+      })
+      .catch(function () { busy = false; send.disabled = false; say('Nem sikerült elküldeni. Később érdemes újra próbálni.', 'error'); });
   });
-  render();
   wall.hidden = false;
+  note('Üzenetek betöltése…');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (x) { return x.isIntersecting; })) { io.disconnect(); load(); }
+    }, { rootMargin: '300px' });
+    io.observe(wall);
+  } else load();
 })();
 </script>
 </body>
